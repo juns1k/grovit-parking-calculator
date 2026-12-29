@@ -21,6 +21,11 @@ on:
         required: false
         default: false
         type: boolean
+      request_post_url:
+        description: '(선택) 블로그 소개글 URL을 직접 지정해 댓글 요청 버튼에 연결'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: write
@@ -55,21 +60,25 @@ jobs:
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-helium' }}
           BLOG_RSS_URL: https://rss.blog.naver.com/spaec04.xml
           SYNC_MODE: ${{ vars.SYNC_MODE || 'auto' }}
+          REQUEST_POST_URL: ${{ inputs.request_post_url || '' }}
         run: |
-          ARGS="--limit ${{ inputs.limit || '10' }}"
+          ARGS=("--limit" "${{ inputs.limit || '10' }}")
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             if [ "${{ inputs.auto_publish }}" = "true" ]; then
-              ARGS="$ARGS --auto-publish"
+              ARGS+=("--auto-publish")
             fi
             if [ "${{ inputs.backfill }}" = "true" ]; then
-              ARGS="$ARGS --backfill"
+              ARGS+=("--backfill")
+            fi
+            if [ -n "$REQUEST_POST_URL" ]; then
+              ARGS+=("--set-request-url" "$REQUEST_POST_URL")
             fi
           else
             if [ "$SYNC_MODE" != "pr" ]; then
-              ARGS="$ARGS --auto-publish"
+              ARGS+=("--auto-publish")
             fi
           fi
-          python scripts/sync_blog.py $ARGS
+          python scripts/sync_blog.py "${ARGS[@]}"
 
       - name: Run Python sync tests & JSON validation
         run: |
@@ -77,20 +86,20 @@ jobs:
           python -c "import json; json.load(open('data/parking-lots.json', encoding='utf-8')); json.load(open('data/pending-review.json', encoding='utf-8')); print('JSON OK')"
 
       - name: Commit and push directly to main (auto-publish mode)
-        if: ${{ vars.SYNC_MODE != 'pr' && (github.event_name != 'workflow_dispatch' || inputs.auto_publish == true) }}
+        if: ${{ (vars.SYNC_MODE != 'pr' && (github.event_name != 'workflow_dispatch' || inputs.auto_publish == true)) || inputs.request_post_url != '' }}
         run: |
           if [ -n "$(git status --porcelain data/)" ]; then
             git config user.name "grovit-blog-bot"
             git config user.email "actions@users.noreply.github.com"
             git add data/parking-lots.json data/pending-review.json
-            git commit -m "chore(data): auto-sync new Naver blog parking posts"
+            git commit -m "chore(data): auto-sync Naver blog parking data"
             git push
           else
             echo "No new parking posts to commit."
           fi
 
       - name: Create or update Pull Request (PR review mode only)
-        if: ${{ vars.SYNC_MODE == 'pr' || (github.event_name == 'workflow_dispatch' && inputs.auto_publish == false) }}
+        if: ${{ inputs.request_post_url == '' && (vars.SYNC_MODE == 'pr' || (github.event_name == 'workflow_dispatch' && inputs.auto_publish == false)) }}
         uses: peter-evans/create-pull-request@v7
         with:
           token: ${{ secrets.GITHUB_TOKEN }}

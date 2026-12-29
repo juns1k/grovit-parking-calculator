@@ -1509,6 +1509,9 @@ async function bootstrap() {
     state.blog.selectedLotId = state.lots[0]?.id || null;
 
     els.btnRequestPlace.href = getRequestPlaceUrl();
+    if (state.sourceBlog.requestPostUrl) {
+      els.btnRequestPlace.textContent = '블로그 댓글로 추가 요청 ↗';
+    }
 
     // 딥링크 URL 파라미터 적용 (?dest=...&hours=...&day=...&start=...)
     applyUrlParams();

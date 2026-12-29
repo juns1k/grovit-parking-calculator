@@ -67,6 +67,13 @@ NON_PARKING_TITLE_EXCLUSIONS = (
     "미션 수명",
 )
 
+APP_PUBLIC_URL_FRAGMENT = "juns1k.github.io/grovit-parking-calculator"
+
+INTRO_POST_TITLE_PATTERNS = (
+    r"(?:주차장|주차비|주차).*(?:계산기|추천기|추천\s*웹?앱|웹\s*앱|미니\s*앱|장소\s*요청|추가\s*요청|무료\s*툴)",
+    r"(?:계산기|추천기|웹\s*앱|미니\s*앱).*(?:주차장|주차비|주차|그로비트|GROVIT)",
+)
+
 HTTP_HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 "
@@ -123,9 +130,25 @@ def parse_rss_pubdate(pub_date_str: str) -> str:
         return dt.date.today().isoformat()
 
 
-def is_parking_post(title: str, description: str = "", category: str = "") -> bool:
-    """제목(우선) 및 카테고리 기준 주차장 요금·비교 글 여부 판별 (일반 차량·운전 팁 제외)"""
+def is_intro_request_post(title: str, description: str = "") -> bool:
+    """블로그 주차장 계산기 소개글·장소 추가 요청 공지글 여부 판별"""
     title_norm = (title or "").strip()
+    if any(re.search(pat, title_norm, re.IGNORECASE) for pat in INTRO_POST_TITLE_PATTERNS):
+        return True
+    if APP_PUBLIC_URL_FRAGMENT in (description or "") and re.search(
+        r"계산기|추천기|웹\s*앱|미니\s*앱|소개|오픈|출시|만들|요청",
+        title_norm,
+        re.IGNORECASE,
+    ):
+        return True
+    return False
+
+
+def is_parking_post(title: str, description: str = "", category: str = "") -> bool:
+    """제목(우선) 및 카테고리 기준 주차장 요금·비교 글 여부 판별 (소개글·일반 차량 팁 제외)"""
+    title_norm = (title or "").strip()
+    if is_intro_request_post(title_norm, description):
+        return False
     if any(ex in title_norm for ex in NON_PARKING_TITLE_EXCLUSIONS):
         return False
     if any(re.search(pat, title_norm) for pat in PARKING_TITLE_PATTERNS):
@@ -340,17 +363,37 @@ def run_sync(
     auto_publish: bool = False,
     backfill: bool = False,
     blog_id: str = DEFAULT_BLOG_ID,
+    request_post_url: str = "",
     rss_xml_override: bytes | None = None,
     post_fetcher=fetch_mobile_post_text,
 ) -> dict[str, Any]:
     """RSS(및 선택적 전체 글 목록) 동기화 메인 파이프라인"""
     lots_data = load_json_file(
         lots_path,
-        {"schemaVersion": "2.0.0", "destinations": [], "lots": []},
+        {
+            "schemaVersion": "2.1.0",
+            "sourceBlog": {
+                "name": "그로비트 GROVIT",
+                "url": f"https://blog.naver.com/{blog_id}",
+                "rssUrl": rss_url,
+                "requestPostUrl": "",
+            },
+            "destinations": [],
+            "lots": [],
+        },
+    )
+    lots_data.setdefault(
+        "sourceBlog",
+        {
+            "name": "그로비트 GROVIT",
+            "url": f"https://blog.naver.com/{blog_id}",
+            "rssUrl": rss_url,
+            "requestPostUrl": "",
+        },
     )
     pending_data = load_json_file(
         pending_path,
-        {"schemaVersion": "2.0.0", "lastSyncedAt": None, "pending": []},
+        {"schemaVersion": "2.1.0", "lastSyncedAt": None, "pending": []},
     )
 
     existing_urls = {
@@ -384,11 +427,26 @@ def run_sync(
                 seen_urls.add(arch["blogUrl"])
         logger.info("전체 목록 백필 병합 후 총 %d개 글을 확인했습니다.", len(combined_items))
 
-    # 2. 신규 주차장 글 필터링
+    # 2. 블로그 소개·댓글 요청 공지글 자동 감지 (또는 명시적 URL 지정 반영)
+    detected_request_url = normalize_naver_blog_url(request_post_url) if request_post_url.strip() else ""
+    if not detected_request_url:
+        for item in combined_items:
+            if is_intro_request_post(item["title"], item.get("description", "")):
+                detected_request_url = item["blogUrl"]
+                logger.info("계산기 소개·장소 요청 글 자동 감지: %s (%s)", item["title"], detected_request_url)
+                break
+
+    current_request_url = normalize_naver_blog_url(lots_data["sourceBlog"].get("requestPostUrl", ""))
+    request_url_changed = bool(detected_request_url and detected_request_url != current_request_url)
+    should_apply_request_url = request_url_changed and (auto_publish or bool(request_post_url.strip()))
+
+    # 3. 신규 주차장 글 필터링
     candidates: list[dict[str, str]] = []
     for item in combined_items:
         url = item["blogUrl"]
         if url in known_urls:
+            continue
+        if is_intro_request_post(item["title"], item.get("description", "")):
             continue
         if not all_posts and not is_parking_post(item["title"], item["description"], item["category"]):
             continue
@@ -427,6 +485,8 @@ def run_sync(
             len(lots),
         )
 
+    lots_dirty = False
+
     if added_lots and not dry_run:
         now_iso = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
 
@@ -457,17 +517,29 @@ def run_sync(
 
             lots_data["destinations"] = dest_list
             lots_data["lots"] = live_lots
-            lots_data["updatedAt"] = dt.date.today().isoformat()
-            save_json_file(lots_path, lots_data)
+            lots_dirty = True
             logger.info(
                 "[AUTO-PUBLISH] %s에 신규 목적지 %d곳 · 주차장 %d곳을 자동 반영했습니다.",
                 lots_path,
                 len(added_destinations),
                 len(added_lots),
             )
+
+    if should_apply_request_url and not dry_run:
+        lots_data["sourceBlog"]["requestPostUrl"] = detected_request_url
+        lots_dirty = True
+        logger.info("블로그 소개·장소 요청 글 링크를 연결했습니다: %s", detected_request_url)
+
+    if lots_dirty and not dry_run:
+        lots_data["updatedAt"] = dt.date.today().isoformat()
+        save_json_file(lots_path, lots_data)
     elif dry_run:
-        logger.info("[DRY-RUN] 파일 저장을 건너뜁니다. (신규 파싱 %d곳)", len(added_lots))
-    else:
+        logger.info(
+            "[DRY-RUN] 파일 저장을 건너뜁니다. (신규 파싱 %d곳, 요청글 변경=%s)",
+            len(added_lots),
+            should_apply_request_url,
+        )
+    elif not added_lots and not should_apply_request_url:
         logger.info("새로 추가된 주차장 글이 없습니다.")
 
     return {
@@ -477,6 +549,8 @@ def run_sync(
         "added": len(added_lots),
         "addedDestinations": len(added_destinations),
         "failed": failed_count,
+        "requestPostUrlUpdated": should_apply_request_url,
+        "requestPostUrl": lots_data["sourceBlog"].get("requestPostUrl", ""),
         "records": added_lots,
     }
 
@@ -489,6 +563,7 @@ def main() -> int:
     ap.add_argument("--all-posts", action="store_true", help="주차 키워드 필터 없이 모든 새 글 처리")
     ap.add_argument("--backfill", action="store_true", help="RSS 외 전체 블로그 글 목록까지 백필 조회")
     ap.add_argument("--auto-publish", action="store_true", help="신규 추출 주차장을 data/parking-lots.json에 즉시 반영")
+    ap.add_argument("--set-request-url", default="", help="블로그 소개·장소 요청 글 URL을 sourceBlog.requestPostUrl에 직접 연결")
     ap.add_argument("--dry-run", action="store_true", help="파일에 쓰지 않고 콘솔 미리보기만 실행")
     args = ap.parse_args()
 
@@ -499,6 +574,7 @@ def main() -> int:
         all_posts=args.all_posts,
         backfill=args.backfill,
         auto_publish=args.auto_publish,
+        request_post_url=args.set_request_url,
         dry_run=args.dry_run,
     )
     if args.dry_run and result.get("records"):

@@ -166,6 +166,100 @@ class TestSyncBlogPipeline(unittest.TestCase):
         ]:
             self.assertTrue(sync_blog.is_parking_post(title=guide, category="자동차"))
 
+    def test_intro_post_auto_links_request_url_without_parsing_as_lot(self):
+        intro_rss = """<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>그로비트 GROVIT</title>
+    <item>
+      <title><![CDATA[그로비트 주차장 요금·할인 계산기 무료 공개! 추가 원하는 장소 댓글로 요청하세요]]></title>
+      <link>https://blog.naver.com/spaec04/2249998888?fromRss=true</link>
+      <pubDate>Tue, 29 Dec 2026 14:00:00 +0900</pubDate>
+      <description><![CDATA[https://juns1k.github.io/grovit-parking-calculator/ 에서 1·2·3순위 주차장을 비교해 보세요.]]></description>
+      <category><![CDATA[공지]]></category>
+    </item>
+    <item>
+      <title><![CDATA[지산스키장 주차장 요금 총정리 2026]]></title>
+      <link>https://blog.naver.com/spaec04/2249997777?fromRss=true</link>
+      <pubDate>Tue, 29 Dec 2026 12:00:00 +0900</pubDate>
+      <description><![CDATA[지산스키장 주차비 안내 (계산기: https://juns1k.github.io/grovit-parking-calculator/)]]></description>
+      <category><![CDATA[주차정보]]></category>
+    </item>
+  </channel>
+</rss>
+""".encode("utf-8")
+
+        self.assertTrue(
+            sync_blog.is_intro_request_post(
+                "그로비트 주차장 요금·할인 계산기 무료 공개! 추가 원하는 장소 댓글로 요청하세요"
+            )
+        )
+        self.assertFalse(
+            sync_blog.is_parking_post(
+                "그로비트 주차장 요금·할인 계산기 무료 공개! 추가 원하는 장소 댓글로 요청하세요",
+                category="주차정보",
+            )
+        )
+        # 일반 주차장 글 하단에 계산기 URL이 있어도 소개글로 오인하지 않고 정상 주차장 글로 인식
+        self.assertFalse(
+            sync_blog.is_intro_request_post(
+                "지산스키장 주차장 요금 총정리 2026",
+                "지산스키장 주차비 안내 (계산기: https://juns1k.github.io/grovit-parking-calculator/)",
+            )
+        )
+        self.assertTrue(sync_blog.is_parking_post("지산스키장 주차장 요금 총정리 2026", category="주차정보"))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            lots_path = tmp_dir / "parking-lots.json"
+            pending_path = tmp_dir / "pending-review.json"
+            lots_path.write_text(
+                json.dumps({
+                    "schemaVersion": "2.1.0",
+                    "sourceBlog": {
+                        "name": "그로비트 GROVIT",
+                        "url": "https://blog.naver.com/spaec04",
+                        "rssUrl": "https://rss.blog.naver.com/spaec04.xml",
+                        "requestPostUrl": "",
+                    },
+                    "destinations": [],
+                    "lots": [],
+                }, ensure_ascii=False),
+                encoding="utf-8",
+            )
+            pending_path.write_text(
+                json.dumps({"schemaVersion": "2.1.0", "lastSyncedAt": None, "pending": []}),
+                encoding="utf-8",
+            )
+
+            summary = sync_blog.run_sync(
+                lots_path=lots_path,
+                pending_path=pending_path,
+                auto_publish=True,
+                rss_xml_override=intro_rss,
+                post_fetcher=lambda _u: sync_blog.extract_mobile_post_text(SAMPLE_MOBILE_HTML),
+            )
+            self.assertTrue(summary["ok"])
+            self.assertTrue(summary["requestPostUrlUpdated"])
+            self.assertEqual(summary["requestPostUrl"], "https://blog.naver.com/spaec04/2249998888")
+            self.assertEqual(summary["candidates"], 1)  # 소개글 제외, 지산스키장 1건만 주차장 파싱
+
+            live = json.loads(lots_path.read_text(encoding="utf-8"))
+            self.assertEqual(live["sourceBlog"]["requestPostUrl"], "https://blog.naver.com/spaec04/2249998888")
+            self.assertEqual(len(live["lots"]), 1)
+
+            # 명시적 --set-request-url 테스트
+            summary_manual = sync_blog.run_sync(
+                lots_path=lots_path,
+                pending_path=pending_path,
+                auto_publish=False,
+                request_post_url="https://m.blog.naver.com/spaec04/2249999999?fromRss=true",
+                rss_xml_override=intro_rss,
+                post_fetcher=lambda _u: sync_blog.extract_mobile_post_text(SAMPLE_MOBILE_HTML),
+            )
+            self.assertTrue(summary_manual["requestPostUrlUpdated"])
+            self.assertEqual(summary_manual["requestPostUrl"], "https://blog.naver.com/spaec04/2249999999")
+
 
 if __name__ == "__main__":
     unittest.main()
