@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>그로비트 주차 계산기·추천 엔진 단위 테스트</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 780px; margin: 24px auto; padding: 0 16px; background: #f8fafc; color: #0f172a; }
+    h1 { font-size: 1.25rem; margin-bottom: 8px; }
+    #summary { padding: 12px 16px; border-radius: 10px; font-weight: 700; margin-bottom: 16px; }
+    #summary.pass { background: #dcfce7; color: #166534; }
+    #summary.fail { background: #fee2e2; color: #991b1b; }
+    ul { list-style: none; padding: 0; display: grid; gap: 8px; }
+    li { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 14px; font-size: 0.92rem; }
+    li.ok { border-left: 4px solid #16a34a; }
+    li.err { border-left: 4px solid #dc2626; background: #fef2f2; }
+  </style>
+</head>
+<body>
+  <h1>주차 계산기(calculator.js) + 추천 엔진(recommender.js) v2.1 테스트</h1>
+  <div id="summary">실행 중...</div>
+  <ul id="results"></ul>
+
+  <script type="module">
+    import {
+      calculateBaseFee,
+      calculateDurationFromTimes,
+      calculateFeeCore,
+      calculateParkingLotFee,
+      checkOperatingHoursWarning,
+      formatDuration,
+      formatWon,
+    } from '../src/calculator.js';
+    import { recommendParkingLots, searchDestinations } from '../src/recommender.js';
+
+    const assertEqual = (actual, expected, msg = '') => {
+      if (actual !== expected) {
+        throw new Error(`${msg} expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`);
+      }
+    };
+
+    const sampleHospitalLot = {
+      id: 'seoul-asan-hospital',
+      freeMinutes: 30,
+      rates: {
+        weekday: { baseMinutes: 30, baseFee: 2000, unitMinutes: 10, unitFee: 500, dailyMax: 20000 },
+        weekend: { baseMinutes: 30, baseFee: 2000, unitMinutes: 10, unitFee: 500, dailyMax: 20000 },
+      },
+      discounts: [
+        { code: 'outpatient', label: '외래 진료', type: 'freeMinutes', value: 240 },
+        { code: 'compact', label: '경차 50%', type: 'percent', value: 50 },
+        { code: 'fixed3k', label: '3천원 쿠폰', type: 'fixed', value: 3000 },
+      ],
+      discountPolicy: 'highest_only',
+    };
+
+    const sampleMallLot = {
+      id: 'starfield-suwon',
+      freeMinutes: 30,
+      rates: {
+        weekday: { baseMinutes: 360, baseFee: 0, unitMinutes: 10, unitFee: 500, dailyMax: 18000 },
+        weekend: { baseMinutes: 360, baseFee: 0, unitMinutes: 10, unitFee: 500, dailyMax: 18000 },
+      },
+      discounts: [
+        { code: 'movie', label: '영화 관람', type: 'freeMinutes', value: 120 },
+        { code: 'receipt', label: '5만원 구매', type: 'freeMinutes', value: 60 },
+        { code: 'coupon', label: '앱 쿠폰', type: 'fixed', value: 2000 },
+      ],
+      discountPolicy: 'stackable',
+    };
+
+    const cases = [
+      ['1. 무료 회차·올림 과금·일 최대 상한', () => {
+        assertEqual(calculateParkingLotFee({ lot: sampleHospitalLot, durationMinutes: 30 }).finalFee, 0);
+        assertEqual(calculateParkingLotFee({ lot: sampleHospitalLot, durationMinutes: 31 }).originalFee, 2500);
+        assertEqual(calculateParkingLotFee({ lot: sampleHospitalLot, durationMinutes: 600 }).originalFee, 20000);
+      }],
+      ['2. 중복 할인 불가(highest_only) vs 중복 가능(stackable)', () => {
+        const r1 = calculateParkingLotFee({ lot: sampleHospitalLot, durationMinutes: 180, selectedDiscountCodes: ['compact', 'outpatient'] });
+        assertEqual(r1.finalFee, 0);
+        assertEqual(r1.ignoredDiscounts.length, 1);
+        const r2 = calculateParkingLotFee({ lot: sampleMallLot, durationMinutes: 600, selectedDiscountCodes: ['movie', 'receipt', 'coupon'] });
+        assertEqual(r2.finalFee, 1000);
+      }],
+      ['3. 입출차 시각(자정 넘김/다일) 및 포맷터', () => {
+        assertEqual(calculateDurationFromTimes('22:30', '01:00').minutes, 150);
+        assertEqual(calculateDurationFromTimes('2026-12-25T10:00', '2026-12-27T11:30').minutes, 2970);
+        assertEqual(formatDuration(150), '2시간 30분');
+        assertEqual(formatWon(12500), '12,500원');
+        assertEqual(calculateBaseFee(0, { baseMinutes: 30, baseFee: 1000 }).fee, 0);
+      }],
+      ['4. flatCap 정액권 & freeThenPercent 혼합 감면', () => {
+        const sac = calculateFeeCore({
+          durationMinutes: 240,
+          freeMinutes: 30,
+          rate: { baseMinutes: 0, baseFee: 0, unitMinutes: 10, unitFee: 1500, dailyMax: 0 },
+          discounts: [{ code: 'ex', label: '전시 3h', type: 'flatCap', value: 4000, capMinutes: 180 }],
+        });
+        assertEqual(sac.finalFee, 13000);
+        const ghs = calculateFeeCore({
+          durationMinutes: 240,
+          rate: { baseMinutes: 0, baseFee: 0, unitMinutes: 5, unitFee: 290, dailyMax: 0 },
+          discounts: [{ code: 't', label: '환승+경차', type: 'freeThenPercent', freeMinutes: 180, value: 80 }],
+        });
+        assertEqual(ghs.finalFee, 696);
+      }],
+      ['5. 주·야간 분할 계산 (롯데월드몰 20시 2,400원 / DDP 20~23시 9,600원 / 연남3 20~24시 6,000원)', () => {
+        assertEqual(calculateFeeCore({
+          durationMinutes: 120,
+          rate: { baseMinutes: 0, baseFee: 0, unitMinutes: 10, unitFee: 800, dailyMax: 45000 },
+          entryHour: 20,
+          nightPolicy: { startHour: 20, endHour: 10, mode: 'unitRate', unitMinutes: 10, unitFee: 200 },
+        }).finalFee, 2400);
+
+        assertEqual(calculateFeeCore({
+          durationMinutes: 180,
+          rate: { baseMinutes: 0, baseFee: 0, unitMinutes: 5, unitFee: 400, dailyMax: 50000 },
+          entryHour: 20,
+          nightPolicy: { startHour: 21, endHour: 9, mode: 'percent50' },
+        }).finalFee, 9600);
+
+        assertEqual(calculateFeeCore({
+          durationMinutes: 240,
+          rate: { baseMinutes: 0, baseFee: 0, unitMinutes: 5, unitFee: 250, dailyMax: 0 },
+          entryHour: 20,
+          nightPolicy: { startHour: 22, endHour: 11, mode: 'free' },
+        }).finalFee, 6000);
+      }],
+      ['6. 실제 87개 JSON 데이터 기반 추천·야간할인·마감경고·실내필터·5등급할증 검증', async () => {
+        const resp = await fetch('../data/parking-lots.json');
+        const db = await resp.json();
+        assertEqual(db.destinations.length >= 25, true);
+        assertEqual(db.lots.length >= 80, true);
+
+        // 롯데월드몰 20시 입차 2시간 야간요금 2,400원 반영 확인
+        const lwmRec = recommendParkingLots({
+          destinationName: '잠실 · 롯데월드몰 · 석촌호수',
+          lots: db.lots,
+          durationMinutes: 120,
+          dayType: 'weekend',
+          entryHour: 20,
+        });
+        const lwmItem = lwmRec.recommendations.find((r) => r.lot.id === 'lotte-world-mall-main');
+        assertEqual(lwmItem.calc.finalFee, 2400, '롯데월드몰 20시 2시간');
+        assertEqual(lwmItem.calc.nightApplied, true);
+
+        // 올림픽공원 19시 입차 4시간(23시 출차) -> 한성백제박물관(22시 마감) 경고 및 후순위 이동
+        const olyRec = recommendParkingLots({
+          destinationName: '올림픽공원',
+          lots: db.lots,
+          durationMinutes: 240,
+          entryHour: 19,
+        });
+        const museum = olyRec.recommendations.find((r) => r.lot.id === 'hanseong-baekje-museum');
+        assertEqual(museum.closingBlocked, true, '22시 마감 경고');
+        assertEqual(Boolean(checkOperatingHoursWarning(19, 240, museum.lot.operatingHours)), true);
+
+        // 성수동 '실내만' 필터 -> 성수2가1동·성수문화복지회관만 남음
+        const seongsuIndoor = recommendParkingLots({
+          destinationName: '성수동 · 서울숲',
+          lots: db.lots,
+          durationMinutes: 120,
+          filters: { indoorOnly: true },
+        });
+        assertEqual(seongsuIndoor.recommendations.every((r) => r.lot.indoor), true);
+        assertEqual(seongsuIndoor.filteredOutCount > 0, true);
+
+        // 코엑스 경차 + 5등급 할증(12~3월): 탄천 4시간 4,800원 * 1.5 = 7,200원 -> 경차 50% = 3,600원
+        const g5 = recommendParkingLots({
+          destinationName: '코엑스 (삼성역)',
+          lots: db.lots,
+          durationMinutes: 240,
+          selectedBenefitTags: ['compact', 'grade5_winter'],
+        });
+        const tancheon = g5.recommendations.find((r) => r.lot.id === 'gangnam-tancheon-public');
+        assertEqual(tancheon.calc.finalFee, 3600, '5등급 할증 후 경차 50%');
+        assertEqual(searchDestinations('더현대서울', db.destinations, db.lots).length, 1);
+      }],
+    ];
+
+    const listEl = document.getElementById('results');
+    let passed = 0;
+
+    for (const [name, fn] of cases) {
+      const li = document.createElement('li');
+      try {
+        await fn();
+        passed += 1;
+        li.className = 'ok';
+        li.textContent = `PASS · ${name}`;
+      } catch (err) {
+        li.className = 'err';
+        li.textContent = `FAIL · ${name} — ${err.message}`;
+      }
+      listEl.appendChild(li);
+    }
+
+    const summaryEl = document.getElementById('summary');
+    const allPassed = passed === cases.length;
+    summaryEl.className = allPassed ? 'pass' : 'fail';
+    summaryEl.textContent = `${passed} / ${cases.length} 테스트 통과 (${allPassed ? 'ALL PASS' : 'FAILED'})`;
+    window.__TEST_RESULT__ = { passed, total: cases.length, allPassed };
+  </script>
+</body>
+</html>

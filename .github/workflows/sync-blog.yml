@@ -1,0 +1,105 @@
+name: Sync Naver Blog Parking Posts
+
+on:
+  schedule:
+    # 6시간마다 자동 실행 (한국시간 03:00, 09:00, 15:00, 21:00)
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: '1회 실행 시 처리할 최대 신규 글 수'
+        required: false
+        default: '10'
+        type: string
+      auto_publish:
+        description: '신규 주차장 글을 즉시 라이브 앱(parking-lots.json)에 자동 반영'
+        required: false
+        default: true
+        type: boolean
+      backfill:
+        description: 'RSS 외 과거 전체 블로그 목록까지 미등록 글 확인'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync-blog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install optional Gemini SDK (when GEMINI_API_KEY is configured)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -n "$GEMINI_API_KEY" ]; then
+            python -m pip install --upgrade pip
+            pip install -r scripts/requirements.txt
+          else
+            echo "GEMINI_API_KEY not set — using built-in regex parser."
+          fi
+
+      - name: Run blog sync script
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-helium' }}
+          BLOG_RSS_URL: https://rss.blog.naver.com/spaec04.xml
+          SYNC_MODE: ${{ vars.SYNC_MODE || 'auto' }}
+        run: |
+          ARGS="--limit ${{ inputs.limit || '10' }}"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            if [ "${{ inputs.auto_publish }}" = "true" ]; then
+              ARGS="$ARGS --auto-publish"
+            fi
+            if [ "${{ inputs.backfill }}" = "true" ]; then
+              ARGS="$ARGS --backfill"
+            fi
+          else
+            if [ "$SYNC_MODE" != "pr" ]; then
+              ARGS="$ARGS --auto-publish"
+            fi
+          fi
+          python scripts/sync_blog.py $ARGS
+
+      - name: Run Python sync tests & JSON validation
+        run: |
+          python -m unittest discover -s tests -p "test_*.py" -v
+          python -c "import json; json.load(open('data/parking-lots.json', encoding='utf-8')); json.load(open('data/pending-review.json', encoding='utf-8')); print('JSON OK')"
+
+      - name: Commit and push directly to main (auto-publish mode)
+        if: ${{ vars.SYNC_MODE != 'pr' && (github.event_name != 'workflow_dispatch' || inputs.auto_publish == true) }}
+        run: |
+          if [ -n "$(git status --porcelain data/)" ]; then
+            git config user.name "grovit-blog-bot"
+            git config user.email "actions@users.noreply.github.com"
+            git add data/parking-lots.json data/pending-review.json
+            git commit -m "chore(data): auto-sync new Naver blog parking posts"
+            git push
+          else
+            echo "No new parking posts to commit."
+          fi
+
+      - name: Create or update Pull Request (PR review mode only)
+        if: ${{ vars.SYNC_MODE == 'pr' || (github.event_name == 'workflow_dispatch' && inputs.auto_publish == false) }}
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: bot/sync-blog-parking
+          delete-branch: true
+          commit-message: 'chore(data): sync new parking lot drafts from Naver blog RSS'
+          title: '[자동 동기화] 그로비트 블로그 신규 주차장 초안 검토 요청'
+          body: |
+            ## 그로비트 GROVIT 블로그 신규 주차장 자동 추출 결과
+            `data/pending-review.json`에서 숫자를 10초 확인한 뒤 `python scripts/approve_pending.py --all` 또는 직접 반영 후 머지해 주세요.
+          add-paths: |
+            data/pending-review.json

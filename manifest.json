@@ -1,0 +1,18 @@
+{
+  "name": "그로비트 최적 주차장 1·2·3순위 추천",
+  "short_name": "그로비트 주차",
+  "description": "네이버 블로그 그로비트 GROVIT 검증 데이터 기반 목적지별 1·2·3순위 최적 주차장 추천·요금 계산기",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F4F6F9",
+  "theme_color": "#1B64DA",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

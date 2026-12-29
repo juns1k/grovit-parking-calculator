@@ -1,0 +1,69 @@
+name: Test and Deploy to GitHub Pages
+
+on:
+  push:
+    branches: ['main']
+  workflow_run:
+    workflows: ['Sync Naver Blog Parking Posts']
+    types:
+      - completed
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run JS calculator & recommender unit tests
+        run: npm test
+
+      - name: Run Python sync tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Validate JSON data files
+        run: |
+          python -c "import json; d=json.load(open('data/parking-lots.json', encoding='utf-8')); json.load(open('data/pending-review.json', encoding='utf-8')); print('JSON OK:', len(d.get('destinations',[])), 'destinations,', len(d.get('lots',[])), 'lots')"
+
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload static site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

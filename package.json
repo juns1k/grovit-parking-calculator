@@ -1,0 +1,18 @@
+{
+  "name": "grovit-parking-calculator",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "그로비트 GROVIT 네이버 블로그 연동 모바일 주차장 요금·할인 계산기",
+  "scripts": {
+    "dev": "npx --yes serve . -l 5173",
+    "dev:py": "python -m http.server 8000",
+    "test": "node --test tests/calculator.test.mjs",
+    "test:py": "python -m unittest discover -s tests -p \"test_*.py\" -v",
+    "sync:blog": "python scripts/sync_blog.py",
+    "approve:pending": "python scripts/approve_pending.py"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

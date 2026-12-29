@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1B64DA" />
+  <meta name="description" content="가는 장소와 내 혜택만 고르면 그로비트 GROVIT 블로그 검증 데이터로 1·2·3순위 최적 주차장과 예상 요금을 3초 만에 추천해 드립니다." />
+  <title>그로비트 최적 주차장 추천·요금 계산기</title>
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="./src/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 슬림 상단 헤더 -->
+    <header class="app-header">
+      <div class="brand-wrap">
+        <span class="brand-mark" aria-hidden="true">P</span>
+        <div>
+          <p class="brand-eyebrow">그로비트 GROVIT</p>
+          <h1 class="brand-title">최적 주차장 1·2·3순위 추천</h1>
+        </div>
+      </div>
+      <a
+        class="blog-home-link"
+        href="https://blog.naver.com/spaec04"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        블로그 ↗
+      </a>
+    </header>
+
+    <!-- 데이터 로드 에러 알림 -->
+    <div id="load-error-banner" class="alert-banner alert-error hidden" role="alert"></div>
+
+    <!-- 실시간 주차 타이머 바 (입차 기록 중일 때만 표시) -->
+    <section id="active-timer-card" class="timer-banner hidden" aria-live="polite">
+      <div class="timer-top">
+        <div class="timer-title-wrap">
+          <span class="timer-live-dot" aria-hidden="true"></span>
+          <strong id="timer-lot-name">주차 중</strong>
+        </div>
+        <button id="btn-stop-timer" type="button" class="timer-stop-btn">출차 완료</button>
+      </div>
+      <div class="timer-metrics">
+        <div>
+          <span class="timer-label">경과 시간</span>
+          <strong id="timer-elapsed" class="timer-val">0분</strong>
+        </div>
+        <div>
+          <span class="timer-label">현재 예상 요금</span>
+          <strong id="timer-current-fee" class="timer-val">0원</strong>
+        </div>
+      </div>
+      <p id="timer-next-hint" class="timer-hint"></p>
+    </section>
+
+    <!-- 깔끔한 3-탭 네비게이션 -->
+    <nav class="mode-tabs mode-tabs-3" role="tablist" aria-label="계산기 모드 선택">
+      <button id="tab-btn-recommend" class="mode-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="panel-recommend" data-mode="recommend">
+        1·2·3순위 추천
+      </button>
+      <button id="tab-btn-blog" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-blog" data-mode="blog">
+        상세 계산
+      </button>
+      <button id="tab-btn-custom" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-custom" data-mode="custom">
+        직접 비교
+      </button>
+    </nav>
+
+    <!-- ================= 탭 1: 장소별 1·2·3순위 추천 (심플·직관형) ================= -->
+    <main id="panel-recommend" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-recommend">
+      <!-- 통합 조건 설정 카드 (1개 카드로 압축해 첫 화면에 1순위 결과 노출) -->
+      <section class="card control-card" aria-label="방문 장소 및 조건 설정">
+        <!-- 1) 장소 검색 + 빠른 한 줄 선택 -->
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+          </svg>
+          <input
+            id="rec-dest-search"
+            type="search"
+            placeholder="어디로 가시나요? (예: 코엑스, 김포공항, 더현대, 성수동)"
+            autocomplete="off"
+            aria-label="방문할 장소 검색"
+          />
+          <button id="rec-dest-clear" class="icon-clear-btn hidden" type="button" aria-label="검색어 지우기">×</button>
+        </div>
+
+        <!-- 빠른 한 줄 장소 선택 바 + 전체 25곳 펼치기 -->
+        <div class="quick-dest-row">
+          <div id="rec-quick-dests" class="chip-row chip-row-tight" role="listbox" aria-label="빠른 장소 선택"></div>
+          <button id="btn-toggle-all-dests" type="button" class="expand-pill-btn" aria-expanded="false">전체 25곳 ▾</button>
+        </div>
+
+        <!-- 검색 결과 또는 전체 25곳 펼침 드로어 -->
+        <div id="rec-all-dests-drawer" class="drawer-panel hidden">
+          <div id="rec-category-chips" class="chip-row" role="group" aria-label="카테고리 필터"></div>
+          <div id="rec-dest-list" class="dest-chip-grid" role="listbox" aria-label="전체 장소 목록"></div>
+        </div>
+
+        <div class="soft-divider"></div>
+
+        <!-- 2) 시간 · 요일 컴팩트 바 -->
+        <div class="compact-row">
+          <div id="rec-day-toggle" class="segmented-sm" role="group" aria-label="평일 주말 선택">
+            <button type="button" class="seg-btn is-active" data-rday="weekday" aria-pressed="true">평일</button>
+            <button type="button" class="seg-btn" data-rday="weekend" aria-pressed="false">주말·휴일</button>
+          </div>
+          <div id="rec-preset-chips" class="mini-preset-row" role="group" aria-label="빠른 주차 시간">
+            <button type="button" class="mini-preset" data-rmin="120">2시간</button>
+            <button type="button" class="mini-preset is-active" data-rmin="240">4시간</button>
+            <button type="button" class="mini-preset" data-rmin="360">6시간</button>
+            <button type="button" class="mini-preset" data-rmin="1440">종일</button>
+            <button type="button" class="mini-preset" data-rmin="1980">1박2일</button>
+          </div>
+        </div>
+
+        <!-- 세부 시간 / 입차 시각(야간할인·마감체크) 토글 -->
+        <div class="drawer-trigger-row">
+          <button id="btn-toggle-time-detail" type="button" class="summary-trigger" aria-expanded="false">
+            <span id="rec-time-summary-text">세부 시간 · 입차 시각 (야간할인·마감 확인)</span>
+            <span class="caret" aria-hidden="true">▾</span>
+          </button>
+        </div>
+        <div id="rec-time-drawer" class="drawer-panel hidden">
+          <div class="duration-hero compact-hero">
+            <button type="button" class="stepper-btn" id="rec-minus-30">-30분</button>
+            <div class="duration-display">
+              <strong id="rec-duration-label">4시간</strong>
+              <span id="rec-duration-sub" class="duration-sub">240분</span>
+            </div>
+            <button type="button" class="stepper-btn" id="rec-plus-30">+30분</button>
+          </div>
+          <div class="slider-wrap">
+            <input id="rec-duration-slider" type="range" min="30" max="1440" step="30" value="240" aria-label="예상 주차 시간" />
+          </div>
+          <div class="entry-hour-box">
+            <div class="entry-hour-head">
+              <span class="sub-label">입차 시각 (야간할인·마감시간 자동 반영)</span>
+              <span id="rec-exit-preview" class="pill pill-muted">미지정</span>
+            </div>
+            <div id="rec-entry-presets" class="entry-chip-row">
+              <button type="button" class="mini-preset is-active" data-entry="">미지정</button>
+              <button type="button" class="mini-preset" data-entry="now">지금</button>
+              <button type="button" class="mini-preset" data-entry="14:00">오후 2시</button>
+              <button type="button" class="mini-preset" data-entry="18:00">저녁 6시</button>
+              <button type="button" class="mini-preset" data-entry="20:00">밤 8시</button>
+            </div>
+            <div class="entry-custom-row">
+              <label class="inline-field">
+                <span>직접 시각 선택</span>
+                <input id="rec-entry-time" type="time" aria-label="입차 시각 직접 입력" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="soft-divider"></div>
+
+        <!-- 3) 내 차량 조건 (1줄 요약·자동저장) + 이 장소 방문 혜택 -->
+        <div class="drawer-trigger-row">
+          <button id="btn-toggle-vehicle" type="button" class="summary-trigger" aria-expanded="false">
+            <span id="rec-vehicle-summary-text">내 차량 조건: 없음 (경차·저공해·다자녀·SUV 등)</span>
+            <span class="caret" aria-hidden="true">▾</span>
+          </button>
+        </div>
+        <div id="rec-vehicle-drawer" class="drawer-panel hidden">
+          <div id="rec-vehicle-benefits" class="benefit-chip-wrap"></div>
+          <div class="drawer-foot">
+            <span class="tiny-note">선택한 차량 조건은 이 기기에 자동 저장됩니다.</span>
+            <button id="rec-clear-vehicle" type="button" class="text-btn hidden">차량 초기화</button>
+          </div>
+        </div>
+
+        <!-- 선택 장소에 실제 해당하는 방문·제휴 혜택만 노출 -->
+        <div id="rec-visit-group" class="visit-benefit-bar">
+          <div class="visit-head">
+            <span id="rec-visit-group-title" class="tiny-label">이 장소 방문 혜택</span>
+            <button id="rec-clear-benefits" type="button" class="text-btn hidden">전체 해제</button>
+          </div>
+          <div id="rec-visit-benefits" class="benefit-chip-wrap"></div>
+        </div>
+      </section>
+
+      <!-- 4) 1·2·3순위 추천 결과 (바로 눈에 들어오는 메인 영역) -->
+      <section id="rec-result-section" class="result-feed" aria-labelledby="rec-result-title" aria-live="polite">
+        <div class="feed-header">
+          <div>
+            <h2 id="rec-result-title" class="feed-title">추천 주차장 1·2·3순위</h2>
+            <p id="rec-result-meta" class="feed-meta">불러오는 중...</p>
+          </div>
+          <button id="btn-share-rec" type="button" class="share-btn" aria-label="추천 결과 공유 및 링크 복사">
+            공유 ↗
+          </button>
+        </div>
+
+        <!-- 정렬 + 상황 필터 한 줄 -->
+        <div class="feed-toolbar">
+          <div id="rec-priority-toggle" class="segmented-sm" role="group" aria-label="정렬 기준">
+            <button type="button" class="seg-btn is-active" data-priority="balanced" aria-pressed="true">추천순</button>
+            <button type="button" class="seg-btn" data-priority="cheapest" aria-pressed="false">최저가</button>
+            <button type="button" class="seg-btn" data-priority="closest" aria-pressed="false">가까운순</button>
+          </div>
+          <div id="rec-situation-filters" class="filter-chip-group" role="group" aria-label="주차장 조건 필터">
+            <button type="button" class="filter-pill" data-filter="indoorOnly" aria-pressed="false">실내만</button>
+            <button type="button" class="filter-pill" data-filter="is24hOnly" aria-pressed="false">24시간</button>
+            <button type="button" class="filter-pill" data-filter="largeOnly" aria-pressed="false">대형</button>
+          </div>
+        </div>
+
+        <div id="rec-ranking-list" class="rank-list"></div>
+
+        <!-- 장소 추가 요청 안내 푸터 (소개글 URL 연결 시 자동 반영) -->
+        <div class="request-strip">
+          <span>찾는 장소(예: 서울대공원·에버랜드)가 없나요?</span>
+          <a id="btn-request-place" href="https://blog.naver.com/spaec04" target="_blank" rel="noopener noreferrer">블로그에 추가 요청 ↗</a>
+        </div>
+
+        <p class="bottom-disclaimer">
+          그로비트 GROVIT 블로그 검증 요금표 기준 예상 계산이며, 현장 안내·행사·조례 변경에 따라 다를 수 있습니다.
+        </p>
+      </section>
+    </main>
+
+    <!-- ================= 탭 2: 개별 주차장 상세 계산 ================= -->
+    <main id="panel-blog" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-btn-blog">
+      <section class="card" aria-labelledby="sec-lot-title">
+        <div class="section-head">
+          <h2 id="sec-lot-title" class="section-title">주차장 선택</h2>
+          <span id="lot-count-badge" class="pill pill-muted">0곳</span>
+        </div>
+
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+          </svg>
+          <input id="lot-search" type="search" placeholder="주차장명·장소·지역 검색 (예: 탄천, 화물청사, 세종로)" autocomplete="off" />
+          <button id="lot-search-clear" class="icon-clear-btn hidden" type="button" aria-label="검색어 지우기">×</button>
+        </div>
+
+        <div id="category-chips" class="chip-row" role="group" aria-label="카테고리 필터"></div>
+        <div id="lot-list" class="lot-grid lot-grid-scroll" role="listbox" aria-label="주차장 목록"></div>
+      </section>
+
+      <div id="sample-notice-banner" class="alert-banner alert-warn hidden" role="status"></div>
+
+      <section class="card" aria-labelledby="sec-time-title">
+        <div class="section-head">
+          <h2 id="sec-time-title" class="section-title">주차 시간 · 요일</h2>
+          <div id="day-type-toggle" class="segmented-sm" role="group">
+            <button type="button" class="seg-btn is-active" data-day="weekday" aria-pressed="true">평일</button>
+            <button type="button" class="seg-btn" data-day="weekend" aria-pressed="false">주말·휴일</button>
+          </div>
+        </div>
+        <p id="rate-diff-hint" class="micro-hint hidden"></p>
+
+        <div class="sub-tabs" role="group">
+          <button type="button" class="sub-tab is-active" data-time-mode="duration" aria-pressed="true">예상 시간</button>
+          <button type="button" class="sub-tab" data-time-mode="clock" aria-pressed="false">입차·출차 일시</button>
+        </div>
+
+        <div id="time-mode-duration" class="time-panel">
+          <div class="duration-hero">
+            <button type="button" class="stepper-btn" id="btn-minus-10">-10분</button>
+            <div class="duration-display">
+              <strong id="duration-label">2시간</strong>
+              <span id="duration-minutes-sub" class="duration-sub">120분</span>
+            </div>
+            <button type="button" class="stepper-btn" id="btn-plus-10">+10분</button>
+          </div>
+          <div class="slider-wrap">
+            <input id="duration-slider" type="range" min="10" max="1440" step="10" value="120" aria-label="예상 주차 시간" />
+          </div>
+          <div id="preset-chips" class="preset-grid">
+            <button type="button" class="preset-btn" data-minutes="30">30분</button>
+            <button type="button" class="preset-btn" data-minutes="60">1시간</button>
+            <button type="button" class="preset-btn is-active" data-minutes="120">2시간</button>
+            <button type="button" class="preset-btn" data-minutes="180">3시간</button>
+            <button type="button" class="preset-btn" data-minutes="240">4시간</button>
+            <button type="button" class="preset-btn" data-minutes="360">6시간</button>
+            <button type="button" class="preset-btn" data-minutes="720">12시간</button>
+            <button type="button" class="preset-btn" data-minutes="1440">24시간</button>
+          </div>
+          <div class="manual-hm-row">
+            <label class="inline-field">
+              <span>직접 입력</span>
+              <div class="hm-inputs">
+                <input id="input-hours" type="number" min="0" max="720" value="2" inputmode="numeric" />
+                <span class="unit-text">시간</span>
+                <input id="input-mins" type="number" min="0" max="59" value="0" inputmode="numeric" />
+                <span class="unit-text">분</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div id="time-mode-clock" class="time-panel hidden">
+          <div class="clock-grid">
+            <label class="field-label">
+              <span>입차 일시</span>
+              <input id="entry-datetime" type="datetime-local" />
+            </label>
+            <label class="field-label">
+              <span>출차 일시</span>
+              <input id="exit-datetime" type="datetime-local" />
+            </label>
+          </div>
+          <div id="clock-duration-summary" class="clock-summary"></div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="sec-discount-title">
+        <div class="section-head">
+          <h2 id="sec-discount-title" class="section-title">할인 조건</h2>
+          <span id="discount-policy-badge" class="pill pill-blue">중복 불가</span>
+        </div>
+        <p id="discount-policy-desc" class="micro-hint"></p>
+        <div id="discount-list" class="discount-list"></div>
+        <div class="discount-footer">
+          <button id="btn-clear-discounts" type="button" class="text-btn hidden">모두 해제</button>
+        </div>
+      </section>
+
+      <section id="result-section" class="card result-card" aria-labelledby="sec-result-title" aria-live="polite">
+        <div class="result-top">
+          <div>
+            <p id="result-lot-meta" class="result-meta">선택된 주차장</p>
+            <h2 id="sec-result-title" class="result-heading">최종 예상 요금</h2>
+          </div>
+          <span id="result-status-pill" class="pill pill-green hidden"></span>
+        </div>
+
+        <div class="price-stage">
+          <div id="result-original-row" class="original-row hidden">
+            <span class="original-label">정가</span>
+            <s id="result-original-fee" class="original-price">0원</s>
+            <span id="result-saved-badge" class="saved-badge">0원 절약</span>
+          </div>
+          <strong id="result-final-fee" class="final-price">0원</strong>
+        </div>
+
+        <div class="breakdown-box">
+          <h3 class="sub-heading">계산 근거</h3>
+          <dl id="result-breakdown" class="breakdown-list"></dl>
+        </div>
+
+        <div id="tips-box" class="tips-box hidden">
+          <h3 class="sub-heading">그로비트 주차 핵심 팁</h3>
+          <ul id="tips-list" class="tips-list"></ul>
+        </div>
+
+        <div class="detail-cta-grid">
+          <button id="btn-start-timer-detail" type="button" class="rank-action-btn soft">⏱ 지금 입차 기록</button>
+          <a id="btn-blog-cta" class="rank-action-btn primary" href="https://blog.naver.com/spaec04" target="_blank" rel="noopener noreferrer">블로그 팁 ↗</a>
+        </div>
+
+        <footer class="result-disclaimer">
+          <p id="result-last-updated" class="updated-date">데이터 기준일: -</p>
+          <p class="disclaimer-text">실제 현장 요금·할인 정책과 다를 수 있으므로 출차 전 현장 안내를 확인해 주세요.</p>
+        </footer>
+      </section>
+    </main>
+
+    <!-- ================= 탭 3: 직접 요금 입력 & A vs B 비교 ================= -->
+    <main id="panel-custom" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-btn-custom">
+      <div class="sub-tabs" role="group" aria-label="직접 입력 모드">
+        <button type="button" class="sub-tab is-active" data-custom-view="single" aria-pressed="true">단독 계산</button>
+        <button type="button" class="sub-tab" data-custom-view="compare" aria-pressed="false">A vs B 두 곳 비교</button>
+      </div>
+
+      <!-- 단독 계산 뷰 -->
+      <div id="custom-single-view">
+        <section class="card">
+          <div class="section-head">
+            <h2 class="section-title">요금표 입력</h2>
+            <div class="quick-fill-group">
+              <button type="button" class="mini-btn" data-custom-preset="public">공영 예시</button>
+              <button type="button" class="mini-btn" data-custom-preset="building">빌딩 예시</button>
+              <button type="button" class="mini-btn" data-custom-preset="reset">초기화</button>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <label class="field-label"><span>무료 회차 (분)</span><input id="custom-free-min" type="number" min="0" step="5" value="15" inputmode="numeric" /></label>
+            <label class="field-label"><span>일 최대 (원, 0=없음)</span><input id="custom-daily-max" type="number" min="0" step="1000" value="15000" inputmode="numeric" /></label>
+            <label class="field-label"><span>기본 시간 (분)</span><input id="custom-base-min" type="number" min="0" step="10" value="30" inputmode="numeric" /></label>
+            <label class="field-label"><span>기본 요금 (원)</span><input id="custom-base-fee" type="number" min="0" step="100" value="1500" inputmode="numeric" /></label>
+            <label class="field-label"><span>추가 단위 (분)</span><input id="custom-unit-min" type="number" min="1" step="5" value="10" inputmode="numeric" /></label>
+            <label class="field-label"><span>추가 요금 (원)</span><input id="custom-unit-fee" type="number" min="0" step="100" value="500" inputmode="numeric" /></label>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <h2 class="section-title">시간 &amp; 할인</h2>
+            <strong id="custom-duration-badge" class="pill pill-blue">2시간</strong>
+          </div>
+
+          <div id="custom-preset-chips" class="preset-grid">
+            <button type="button" class="preset-btn" data-cmin="60">1시간</button>
+            <button type="button" class="preset-btn is-active" data-cmin="120">2시간</button>
+            <button type="button" class="preset-btn" data-cmin="240">4시간</button>
+            <button type="button" class="preset-btn" data-cmin="1440">24시간</button>
+          </div>
+
+          <div class="form-grid-2 mt-10">
+            <label class="field-label"><span>시간</span><input id="custom-hours" type="number" min="0" max="720" value="2" inputmode="numeric" /></label>
+            <label class="field-label"><span>분</span><input id="custom-mins" type="number" min="0" max="59" value="0" inputmode="numeric" /></label>
+          </div>
+
+          <div class="soft-divider"></div>
+
+          <div class="section-head">
+            <span class="sub-label">할인 (선택)</span>
+            <div id="custom-policy-toggle" class="segmented-sm">
+              <button type="button" class="seg-btn is-active" data-cpolicy="highest_only">최대 1개</button>
+              <button type="button" class="seg-btn" data-cpolicy="stackable">중복 합산</button>
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <label class="field-label"><span>할인율 (%)</span><input id="custom-discount-pct" type="number" min="0" max="100" step="10" value="0" inputmode="numeric" /></label>
+            <label class="field-label"><span>무료 (분)</span><input id="custom-discount-free" type="number" min="0" step="30" value="0" inputmode="numeric" /></label>
+            <label class="field-label"><span>정액 (원)</span><input id="custom-discount-fixed" type="number" min="0" step="500" value="0" inputmode="numeric" /></label>
+          </div>
+        </section>
+
+        <section class="card result-card" aria-live="polite">
+          <div class="result-top">
+            <div>
+              <p class="result-meta">직접 요금 계산 결과</p>
+              <h2 class="result-heading">최종 예상 요금</h2>
+            </div>
+            <span id="custom-status-pill" class="pill pill-green hidden"></span>
+          </div>
+          <div class="price-stage">
+            <div id="custom-original-row" class="original-row hidden">
+              <span class="original-label">정가</span>
+              <s id="custom-original-fee" class="original-price">0원</s>
+              <span id="custom-saved-badge" class="saved-badge">0원 절약</span>
+            </div>
+            <strong id="custom-final-fee" class="final-price">0원</strong>
+          </div>
+          <div class="breakdown-box">
+            <dl id="custom-breakdown" class="breakdown-list"></dl>
+          </div>
+        </section>
+      </div>
+
+      <!-- A vs B 두 곳 비교 뷰 -->
+      <div id="custom-compare-view" class="hidden">
+        <section class="card">
+          <div class="section-head">
+            <h2 class="section-title">비교할 주차 시간</h2>
+            <strong id="cmp-duration-badge" class="pill pill-blue">4시간</strong>
+          </div>
+          <div id="cmp-preset-chips" class="preset-grid">
+            <button type="button" class="preset-btn" data-cmpmin="120">2시간</button>
+            <button type="button" class="preset-btn is-active" data-cmpmin="240">4시간</button>
+            <button type="button" class="preset-btn" data-cmpmin="360">6시간</button>
+            <button type="button" class="preset-btn" data-cmpmin="1440">24시간</button>
+          </div>
+        </section>
+
+        <div id="cmp-winner-banner" class="winner-banner" aria-live="polite"></div>
+
+        <div class="compare-grid">
+          <section class="card cmp-card" id="cmp-card-a">
+            <div class="cmp-head">
+              <input id="cmp-a-name" class="cmp-name-input" type="text" value="A 주차장 (본관)" aria-label="A 주차장 이름" />
+              <strong id="cmp-a-fee" class="cmp-fee">0원</strong>
+            </div>
+            <div class="form-grid-2">
+              <label class="field-label"><span>기본(분)</span><input id="cmp-a-bmin" type="number" min="0" value="30" inputmode="numeric" /></label>
+              <label class="field-label"><span>기본(원)</span><input id="cmp-a-bfee" type="number" min="0" value="3000" inputmode="numeric" /></label>
+              <label class="field-label"><span>추가(분)</span><input id="cmp-a-umin" type="number" min="1" value="10" inputmode="numeric" /></label>
+              <label class="field-label"><span>추가(원)</span><input id="cmp-a-ufee" type="number" min="0" value="1000" inputmode="numeric" /></label>
+              <label class="field-label"><span>일최대(원)</span><input id="cmp-a-max" type="number" min="0" value="30000" inputmode="numeric" /></label>
+              <label class="field-label"><span>할인(%)</span><input id="cmp-a-pct" type="number" min="0" max="100" value="0" inputmode="numeric" /></label>
+            </div>
+          </section>
+
+          <section class="card cmp-card" id="cmp-card-b">
+            <div class="cmp-head">
+              <input id="cmp-b-name" class="cmp-name-input" type="text" value="B 주차장 (공영)" aria-label="B 주차장 이름" />
+              <strong id="cmp-b-fee" class="cmp-fee">0원</strong>
+            </div>
+            <div class="form-grid-2">
+              <label class="field-label"><span>기본(분)</span><input id="cmp-b-bmin" type="number" min="0" value="30" inputmode="numeric" /></label>
+              <label class="field-label"><span>기본(원)</span><input id="cmp-b-bfee" type="number" min="0" value="1000" inputmode="numeric" /></label>
+              <label class="field-label"><span>추가(분)</span><input id="cmp-b-umin" type="number" min="1" value="10" inputmode="numeric" /></label>
+              <label class="field-label"><span>추가(원)</span><input id="cmp-b-ufee" type="number" min="0" value="300" inputmode="numeric" /></label>
+              <label class="field-label"><span>일최대(원)</span><input id="cmp-b-max" type="number" min="0" value="12000" inputmode="numeric" /></label>
+              <label class="field-label"><span>할인(%)</span><input id="cmp-b-pct" type="number" min="0" max="100" value="50" inputmode="numeric" /></label>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      <p>Powered by <strong>그로비트 GROVIT</strong> · <a href="https://blog.naver.com/spaec04" target="_blank" rel="noopener noreferrer">blog.naver.com/spaec04</a></p>
+    </footer>
+  </div>
+
+  <!-- 토스트 피드백 -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
