@@ -23,6 +23,7 @@ const VEHICLE_PREF_KEY = 'grovit_parking_vehicle_benefits_v1';
 const ACTIVE_TIMER_KEY = 'grovit_parking_active_timer_v1';
 const BASE_CATEGORIES = ['전체', '쇼핑몰', '도심·명소', '공항·역', '공항', '병원', '컨벤션', '공연·전시', '레저·테마파크', '공원'];
 const POPULAR_DEST_ORDER = [
+  '인천공항 (제1·2터미널)',
   '코엑스 (삼성역)',
   '에버랜드 (캐리비안 베이)',
   '김포공항',
@@ -30,7 +31,6 @@ const POPULAR_DEST_ORDER = [
   '고척스카이돔',
   '삼성서울병원',
   '스타필드 수원',
-  '여의도 (더현대 서울·IFC몰)',
 ];
 
 function isWeekendToday() {
@@ -249,6 +249,7 @@ function getRequestPlaceUrl() {
 
 /* ================= DOM 참조 ================= */
 const els = {
+  headerStatsBadge: document.getElementById('header-stats-badge'),
   loadErrorBanner: document.getElementById('load-error-banner'),
   activeTimerCard: document.getElementById('active-timer-card'),
   timerLotName: document.getElementById('timer-lot-name'),
@@ -1475,11 +1476,122 @@ function bindEvents() {
   bindCmp(els.cmpBPct, 'cmpB', 'pct');
 }
 
-/* ================= PWA Service Worker 등록 ================= */
+/* ================= PWA Service Worker & 자동 최신화 ================= */
+let swRegistration = null;
+let lastDataSignature = '';
+let lastLiveCheckAt = 0;
+
+function computeDataSignature(payload) {
+  return [
+    payload.updatedAt || '',
+    Array.isArray(payload.destinations) ? payload.destinations.length : 0,
+    Array.isArray(payload.lots) ? payload.lots.length : 0,
+    payload.sourceBlog?.requestPostUrl || '',
+  ].join('|');
+}
+
+async function fetchLatestPayload() {
+  const freshUrl = `${DATA_URL}?t=${Date.now()}`;
+  try {
+    const resp = await fetch(freshUrl, { cache: 'no-store' });
+    if (resp.ok) return await resp.json();
+  } catch {
+    // 오프라인(지하주차장 등) 시 Service Worker 캐시 폴백
+  }
+  const fallbackResp = await fetch(DATA_URL);
+  if (!fallbackResp.ok) throw new Error(`HTTP ${fallbackResp.status}`);
+  return fallbackResp.json();
+}
+
+function updateHeaderStatsBadge() {
+  if (!els.headerStatsBadge) return;
+  els.headerStatsBadge.innerHTML = `<span class="header-live-dot" aria-hidden="true"></span>${state.destinations.length}곳 · ${state.lots.length}개 주차장`;
+}
+
+function applyPayload(payload, { isRefresh = false } = {}) {
+  state.sourceBlog = { ...state.sourceBlog, ...(payload.sourceBlog || {}) };
+  state.lots = Array.isArray(payload.lots) ? payload.lots : [];
+  state.destinations = deriveDestinationsFromLots(state.lots, payload.destinations);
+
+  if (!state.rec.selectedDestination || !state.destinations.some((d) => d.name === state.rec.selectedDestination)) {
+    state.rec.selectedDestination = state.destinations.find((d) => d.name === '코엑스 (삼성역)')?.name || state.destinations[0]?.name || null;
+  }
+  if (!state.blog.selectedLotId || !state.lots.some((l) => l.id === state.blog.selectedLotId)) {
+    state.blog.selectedLotId = state.lots[0]?.id || null;
+  }
+
+  updateHeaderStatsBadge();
+  els.btnRequestPlace.href = getRequestPlaceUrl();
+  if (state.sourceBlog.requestPostUrl) {
+    els.btnRequestPlace.textContent = '블로그 댓글로 추가 요청 ↗';
+  }
+
+  if (!isRefresh) {
+    applyUrlParams();
+  }
+
+  renderRecAll();
+  renderBlogCategories();
+  renderBlogLotList();
+  renderBlogDurationControls();
+  renderBlogCalculation();
+  renderActiveTimer();
+}
+
+async function checkForLiveUpdates() {
+  const now = Date.now();
+  if (now - lastLiveCheckAt < 60 * 1000) return;
+  lastLiveCheckAt = now;
+
+  if (swRegistration) {
+    swRegistration.update().catch(() => {});
+  }
+
+  try {
+    const payload = await fetchLatestPayload();
+    const sig = computeDataSignature(payload);
+    if (lastDataSignature && sig !== lastDataSignature) {
+      lastDataSignature = sig;
+      applyPayload(payload, { isRefresh: true });
+      showToast(`최신 주차장 정보(${state.destinations.length}곳)로 업데이트되었습니다.`);
+    }
+  } catch {
+    // 오프라인 상태에서는 기존 캐시 데이터 유지
+  }
+}
+
 function registerServiceWorker() {
   if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    const hadController = Boolean(navigator.serviceWorker.controller);
+
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController) return;
+      try {
+        const lastReload = Number(sessionStorage.getItem('grovit_sw_reloaded_at') || '0');
+        if (Date.now() - lastReload < 15000) return;
+        sessionStorage.setItem('grovit_sw_reloaded_at', String(Date.now()));
+      } catch {
+        // ignore storage restrictions
+      }
+      window.location.reload();
+    });
+
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+      .then((reg) => {
+        swRegistration = reg;
+        reg.update().catch(() => {});
+      })
+      .catch(() => {});
   }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      checkForLiveUpdates();
+    }
+  });
+  window.addEventListener('online', () => {
+    checkForLiveUpdates();
+  });
 }
 
 /* ================= 초기화 ================= */
@@ -1498,30 +1610,10 @@ async function bootstrap() {
   registerServiceWorker();
 
   try {
-    const resp = await fetch(DATA_URL, { cache: 'no-store' });
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-    const payload = await resp.json();
-
-    state.sourceBlog = { ...state.sourceBlog, ...(payload.sourceBlog || {}) };
-    state.lots = Array.isArray(payload.lots) ? payload.lots : [];
-    state.destinations = deriveDestinationsFromLots(state.lots, payload.destinations);
-    state.rec.selectedDestination = state.destinations.find((d) => d.name === '코엑스 (삼성역)')?.name || state.destinations[0]?.name || null;
-    state.blog.selectedLotId = state.lots[0]?.id || null;
-
-    els.btnRequestPlace.href = getRequestPlaceUrl();
-    if (state.sourceBlog.requestPostUrl) {
-      els.btnRequestPlace.textContent = '블로그 댓글로 추가 요청 ↗';
-    }
-
-    // 딥링크 URL 파라미터 적용 (?dest=...&hours=...&day=...&start=...)
-    applyUrlParams();
-
-    renderRecAll();
-    renderBlogCategories();
-    renderBlogLotList();
-    renderBlogDurationControls();
-    renderBlogCalculation();
-    renderActiveTimer();
+    const payload = await fetchLatestPayload();
+    lastDataSignature = computeDataSignature(payload);
+    lastLiveCheckAt = Date.now();
+    applyPayload(payload, { isRefresh: false });
   } catch (err) {
     const fileHint = window.location.protocol === 'file:'
       ? ' 파일을 직접 여신 경우 CORS 제한으로 JSON을 읽을 수 없습니다. <code>python -m http.server 8000</code> 실행 후 접속해 주세요.'

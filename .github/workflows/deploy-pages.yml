@@ -59,6 +59,12 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
+      - name: Stamp cache-busting deploy version (instant update on existing links)
+        run: |
+          BUILD_VER="${GITHUB_SHA::8}-$(date -u +%Y%m%d%H%M%S)"
+          echo "Stamping deploy version: $BUILD_VER"
+          sed -i "s/__DEPLOY_VERSION__/${BUILD_VER}/g" index.html sw.js
+
       - name: Upload static site artifact
         uses: actions/upload-pages-artifact@v3
         with:
