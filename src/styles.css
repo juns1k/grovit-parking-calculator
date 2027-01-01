@@ -230,13 +230,14 @@ button {
 .divider { height: 1px; background: var(--border); margin: var(--space-4) 0; }
 
 .field-group { display: grid; gap: 10px; }
+.field-group + .field-group { margin-top: var(--space-4); }
 .field-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .field-title { font-size: 0.84rem; font-weight: 700; color: var(--text-primary); }
 .field-title-sm { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); }
 .inline-value { font-size: 0.82rem; font-weight: 700; color: var(--primary); }
 
 .text-toggle-btn {
-  min-height: 36px;
+  min-height: var(--touch-min);
   border: 0;
   background: transparent;
   padding: 0 4px;
@@ -364,7 +365,7 @@ button {
   cursor: pointer;
   white-space: nowrap;
 }
-.segmented-full .seg-btn { min-height: 40px; }
+.segmented-full .seg-btn { min-height: var(--touch-min); }
 .seg-btn.is-active {
   background: var(--bg-surface);
   color: var(--text-primary);
@@ -720,8 +721,8 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 40px;
-  padding: 0 12px;
+  min-height: var(--touch-min);
+  padding: 0 13px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg-surface);
