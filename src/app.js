@@ -1298,6 +1298,7 @@ function bindEvents() {
     els.recDestSearch.value = '';
     els.recDestClear.classList.add('hidden');
     renderRecAll();
+    els.recQuickDests.scrollLeft = 0;
   };
   els.recQuickDests.addEventListener('click', handleDestClick);
   els.recDestList.addEventListener('click', handleDestClick);
