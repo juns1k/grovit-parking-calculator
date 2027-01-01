@@ -818,15 +818,20 @@ function renderRecRanking() {
 
     let saveBadge = '';
     if (!isBlocked) {
-      if (savingsVsMain > 0) saveBadge = `<span class="badge badge-best">대표 대비 ${formatWon(savingsVsMain)} 절약</span>`;
-      else if (calc.savedAmount > 0) saveBadge = `<span class="badge badge-best">${formatWon(calc.savedAmount)} 절약</span>`;
+      if (savingsVsMain > 0) saveBadge = `<span class="badge badge-save">대표 대비 ${formatWon(savingsVsMain)} 절약</span>`;
+      else if (calc.savedAmount > 0) saveBadge = `<span class="badge badge-save">${formatWon(calc.savedAmount)} 절약</span>`;
     }
+
+    const walkSpec = walkMinutes <= 2 ? `직결 (도보 약 ${walkMinutes}분)` : `도보·이동 약 ${walkMinutes}분`;
+    const perkSpec = calc.appliedDiscounts.length > 0
+      ? calc.appliedDiscounts.map((d) => d.label).join(', ')
+      : (reasonSummary || (lot.indoor ? '실내 주차장' : '표준 요금 적용'));
 
     const hasBlogLink = Boolean(lot.blogUrl);
 
     return `
       <article class="rank-card-hero ${isBlocked ? 'is-blocked' : ''}">
-        <div class="hero-top-badges">
+        <div class="hero-strip">
           <div class="hero-badge-group">
             <span class="badge ${isBlocked ? 'badge-danger' : 'badge-best'}">${isBlocked ? '이용 제한' : '1순위 추천'}</span>
             ${walkBadge}
@@ -834,29 +839,41 @@ function renderRecRanking() {
           ${lot.verified ? '<span class="badge badge-neutral">검증 요금</span>' : ''}
         </div>
 
-        <h3 class="hero-lot-name">${escapeHtml(lot.name)}</h3>
+        <div class="hero-body">
+          <h3 class="hero-lot-name">${escapeHtml(lot.name)}</h3>
 
-        <div class="hero-price-row">
-          <strong class="hero-price ${calc.finalFee === 0 ? 'is-free' : ''} ${shouldAnimate ? 'price-updated' : ''}">${calc.finalFee === 0 ? '무료 (0원)' : formatWon(calc.finalFee)}</strong>
-          ${calc.savedAmount > 0 ? `<s class="rank-orig-price">정가 ${formatWon(calc.originalFee)}</s>` : ''}
-          ${saveBadge}
+          <div class="hero-price-row">
+            <strong class="hero-price ${calc.finalFee === 0 ? 'is-free' : ''} ${shouldAnimate ? 'price-updated' : ''}">${calc.finalFee === 0 ? '무료 (0원)' : formatWon(calc.finalFee)}</strong>
+            ${calc.savedAmount > 0 ? `<s class="rank-orig-price">정가 ${formatWon(calc.originalFee)}</s>` : ''}
+            ${saveBadge}
+          </div>
+
+          <div class="hero-spec-grid">
+            <div class="hero-spec-cell">
+              <span class="spec-label">이동 거리</span>
+              <span class="spec-value">${escapeHtml(walkSpec)}</span>
+            </div>
+            <div class="hero-spec-cell">
+              <span class="spec-label">추천 이유 · 특징</span>
+              <span class="spec-value">${escapeHtml(perkSpec)}</span>
+            </div>
+          </div>
+
+          ${renderNoticeLine(item)}
+
+          <div class="rank-actions ${hasBlogLink ? '' : 'is-single'}">
+            <button type="button" class="action-btn" data-copy-addr="${escapeHtml(searchAddr)}">주소 복사</button>
+            ${hasBlogLink ? `<a class="action-btn primary" href="${escapeHtml(lot.blogUrl)}" target="_blank" rel="noopener noreferrer">그로비트 상세 정리 보기</a>` : ''}
+          </div>
+
+          ${buildCardDetailsMarkup(lot, calc, searchAddr, matchedCodesJson)}
         </div>
-
-        <p class="hero-reason">${escapeHtml(reasonSummary)}</p>
-        ${renderNoticeLine(item)}
-
-        <div class="rank-actions ${hasBlogLink ? '' : 'is-single'}">
-          <button type="button" class="action-btn" data-copy-addr="${escapeHtml(searchAddr)}">주소 복사</button>
-          ${hasBlogLink ? `<a class="action-btn primary" href="${escapeHtml(lot.blogUrl)}" target="_blank" rel="noopener noreferrer">그로비트 상세 정리 보기</a>` : ''}
-        </div>
-
-        ${buildCardDetailsMarkup(lot, calc, searchAddr, matchedCodesJson)}
       </article>
     `;
   };
 
-  const renderCompactCard = (item) => {
-    const { rank, lot, calc, walkMinutes, isBlocked, savingsVsMain, reasonSummary } = item;
+  const renderCompactRow = (item) => {
+    const { rank, lot, calc, isBlocked, savingsVsMain, reasonSummary } = item;
     const searchAddr = lot.address || lot.name;
     const matchedCodesJson = escapeHtml(JSON.stringify(matchDiscountsForLot(lot, expandedBenefits)));
     const hasBlogLink = Boolean(lot.blogUrl);
@@ -865,21 +882,21 @@ function renderRecRanking() {
     if (!isBlocked) {
       if (calc.finalFee === bestFee) {
         diffHtml = savingsVsMain > 0
-          ? `<span class="compact-diff is-save">대표 대비 -${formatWon(savingsVsMain)}</span>`
+          ? `<span class="compact-diff is-save">대표 대비 ${formatWon(savingsVsMain)} 절약</span>`
           : `<span class="compact-diff is-save">1순위와 동일</span>`;
       } else if (calc.finalFee > bestFee) {
-        diffHtml = `<span class="compact-diff">+${formatWon(calc.finalFee - bestFee)}</span>`;
+        diffHtml = `<span class="compact-diff">1순위 대비 +${formatWon(calc.finalFee - bestFee)}</span>`;
       }
     } else {
-      diffHtml = `<span class="compact-diff" style="color: var(--status-danger);">이용 제한</span>`;
+      diffHtml = `<span class="compact-diff is-danger">이용 제한</span>`;
     }
 
     return `
-      <article class="rank-card-compact ${isBlocked ? 'is-blocked' : ''}">
+      <div class="compact-row ${isBlocked ? 'is-blocked' : ''}">
         <div class="compact-main-row">
           <div class="compact-left">
             <div class="compact-title-row">
-              <span class="badge ${isBlocked ? 'badge-danger' : 'badge-neutral'}">${rank}순위</span>
+              <span class="compact-rank-num">${rank}순위</span>
               <h3 class="compact-lot-name">${escapeHtml(lot.name)}</h3>
             </div>
             <p class="compact-meta">${escapeHtml(reasonSummary)}</p>
@@ -898,14 +915,21 @@ function renderRecRanking() {
         </div>
 
         ${buildCardDetailsMarkup(lot, calc, searchAddr, matchedCodesJson)}
-      </article>
+      </div>
     `;
   };
 
   const parts = [renderHeroCard(heroItem)];
   if (otherItems.length > 0) {
-    parts.push(`<p class="compact-section-label">다른 후보 비교 (${otherItems.length}곳)</p>`);
-    parts.push(...otherItems.map(renderCompactCard));
+    parts.push(`
+      <section class="compact-group-card" aria-label="다른 후보 주차장 비교">
+        <div class="compact-group-head">
+          <span>다른 후보 한눈에 비교</span>
+          <span>${otherItems.length}곳</span>
+        </div>
+        ${otherItems.map(renderCompactRow).join('')}
+      </section>
+    `);
   }
 
   els.recRankingList.innerHTML = parts.join('');

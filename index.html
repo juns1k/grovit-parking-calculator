@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#FFFFFF" />
+  <meta name="theme-color" content="#086634" />
   <meta name="description" content="그로비트(Grovit) 주차장 추천 계산기. 목적지·시간·할인 조건을 선택하면 최적 주차장 1순위와 예상 요금을 바로 비교해 드립니다." />
   <title>그로비트 주차장 추천 계산기</title>
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
@@ -14,11 +14,16 @@
   <link rel="stylesheet" href="./src/styles.css?v=__DEPLOY_VERSION__" />
 </head>
 <body>
-  <!-- 상단 브랜드 바 -->
+  <!-- 상단 그로비트 시그니처 그린 브랜드 바 -->
   <header class="top-bar">
     <div class="top-bar-inner">
       <div class="brand-wrap">
-        <span class="brand-mark" aria-hidden="true">P</span>
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M16 4C10.5 4 6 8.3 6 13.7C6 19.9 14.3 26.8 15.5 27.7C15.8 28 16.2 28 16.5 27.7C17.7 26.8 26 19.9 26 13.7C26 8.3 21.5 4 16 4Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" />
+            <path d="M13.6 18.2V9.8H17.1C18.8 9.8 19.9 10.8 19.9 12.4C19.9 14 18.8 15 17.1 15H15.5V18.2H13.6ZM15.5 13.4H16.9C17.6 13.4 18 13 18 12.4C18 11.8 17.6 11.4 16.9 11.4H15.5V13.4Z" fill="currentColor" />
+          </svg>
+        </span>
         <div class="brand-text">
           <div class="brand-line">
             <h1 class="brand-name">그로비트</h1>
