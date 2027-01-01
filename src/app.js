@@ -78,7 +78,7 @@ const state = {
     timeDrawerOpen: false,
     vehicleDrawerOpen: false,
     dayType: isWeekendToday() ? 'weekend' : 'weekday',
-    durationMinutes: 240,
+    durationMinutes: 120,
     entryTimeStr: '', // "" | "HH:MM"
     priority: 'balanced',
     filters: { indoorOnly: false, is24hOnly: false, largeOnly: false },
@@ -275,7 +275,9 @@ const els = {
   recDestList: document.getElementById('rec-dest-list'),
 
   recDayToggle: document.getElementById('rec-day-toggle'),
+  recDurationBadge: document.getElementById('rec-duration-badge'),
   recPresetChips: document.getElementById('rec-preset-chips'),
+  recExtraPresets: document.getElementById('rec-extra-presets'),
   btnToggleTimeDetail: document.getElementById('btn-toggle-time-detail'),
   recTimeSummaryText: document.getElementById('rec-time-summary-text'),
   recTimeDrawer: document.getElementById('rec-time-drawer'),
@@ -525,7 +527,7 @@ function renderRecDestinationControls() {
     `;
   }).join('');
 
-  els.btnToggleAllDests.textContent = state.rec.allDestsOpen ? `접기 ▴` : `전체 ${state.destinations.length}곳 ▾`;
+  els.btnToggleAllDests.textContent = state.rec.allDestsOpen ? '접기' : `전체 ${state.destinations.length}곳 보기`;
   els.btnToggleAllDests.setAttribute('aria-expanded', String(state.rec.allDestsOpen));
 
   const showDrawer = state.rec.allDestsOpen || Boolean(state.rec.searchQuery.trim());
@@ -549,12 +551,13 @@ function renderRecDestinationControls() {
     const q = state.rec.searchQuery.trim();
     const requestUrl = getRequestPlaceUrl();
     els.recDestList.innerHTML = `
-      <div class="unlisted-box">
-        <p><strong>'${escapeHtml(q || '해당 장소')}'</strong>은(는) 아직 그로비트 블로그에 없는 장소예요.</p>
-        <div class="unlisted-actions">
-          <a class="outline-action-btn" href="${escapeHtml(requestUrl)}" target="_blank" rel="noopener noreferrer">블로그 댓글로 추가 요청 ↗</a>
-          <button type="button" class="outline-action-btn" id="btn-unlisted-custom">직접 요금 비교하기</button>
-          <button type="button" class="outline-action-btn secondary" id="btn-unlisted-reset">전체 ${state.destinations.length}곳 보기</button>
+      <div class="empty-state">
+        <p class="empty-title">'${escapeHtml(q || '해당 목적지')}' 검색 결과가 없습니다</p>
+        <p class="empty-desc">아직 등록되지 않은 목적지입니다. 블로그에 추가를 요청하거나 직접 요금을 비교해 보세요.</p>
+        <div class="empty-actions">
+          <a class="compact-action-btn is-primary" href="${escapeHtml(requestUrl)}" target="_blank" rel="noopener noreferrer">추가 요청</a>
+          <button type="button" class="compact-action-btn" id="btn-unlisted-custom">직접 비교</button>
+          <button type="button" class="compact-action-btn" id="btn-unlisted-reset">전체 보기</button>
         </div>
       </div>
     `;
@@ -585,12 +588,21 @@ function renderRecDestinationControls() {
 
 function renderRecTimeControls() {
   const mins = state.rec.durationMinutes;
-  els.recDurationLabel.textContent = formatDuration(mins);
+  const durLabel = formatDuration(mins);
+  if (els.recDurationBadge) els.recDurationBadge.textContent = durLabel;
+  els.recDurationLabel.textContent = durLabel;
   els.recDurationSub.textContent = `${mins.toLocaleString('ko-KR')}분`;
   els.recDurationSlider.value = String(Math.min(1440, Math.max(30, mins)));
 
-  els.recPresetChips.querySelectorAll('.mini-preset').forEach((btn) => {
-    btn.classList.toggle('is-active', Number(btn.dataset.rmin) === mins);
+  els.recPresetChips.querySelectorAll('.chip-btn').forEach((btn) => {
+    const active = Number(btn.dataset.rmin) === mins;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+  els.recExtraPresets?.querySelectorAll('.sub-chip-btn').forEach((btn) => {
+    const active = Number(btn.dataset.rmin) === mins;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
   });
   els.recDayToggle.querySelectorAll('.seg-btn').forEach((btn) => {
     const active = btn.dataset.rday === state.rec.dayType;
@@ -601,17 +613,17 @@ function renderRecTimeControls() {
   const entryHour = parseTimeToHourFloat(state.rec.entryTimeStr);
   if (entryHour !== null) {
     const exitStr = formatClockHour(entryHour + mins / 60);
-    els.recTimeSummaryText.textContent = `입차 ${state.rec.entryTimeStr} → 출차 ${exitStr} (야간할인·마감 반영 중)`;
+    els.recTimeSummaryText.textContent = `입차 ${state.rec.entryTimeStr} → 출차 ${exitStr} (야간·마감 반영)`;
     els.recExitPreview.textContent = `${state.rec.entryTimeStr} ~ ${exitStr}`;
-    els.recExitPreview.className = 'pill pill-blue';
+    els.recExitPreview.className = 'badge badge-primary';
   } else {
-    els.recTimeSummaryText.textContent = `세부 시간(${formatDuration(mins)}) · 입차 시각 설정 (야간할인·마감 체크)`;
+    els.recTimeSummaryText.textContent = `세부 시간 · 입차 시각 설정`;
     els.recExitPreview.textContent = '미지정';
-    els.recExitPreview.className = 'pill pill-muted';
+    els.recExitPreview.className = 'badge badge-neutral';
   }
 
   els.recEntryTime.value = state.rec.entryTimeStr;
-  els.recEntryPresets.querySelectorAll('.mini-preset').forEach((btn) => {
+  els.recEntryPresets.querySelectorAll('.sub-chip-btn').forEach((btn) => {
     const val = btn.dataset.entry;
     btn.classList.toggle('is-active', val === state.rec.entryTimeStr);
   });
@@ -629,8 +641,8 @@ function renderRecBenefits() {
     .map((b) => b.label);
 
   els.recVehicleSummaryText.textContent = selectedVehicleLabels.length > 0
-    ? `내 차량 조건: ${selectedVehicleLabels.join(' · ')}`
-    : '내 차량 조건: 없음 (경차·저공해·다자녀·SUV·5등급 설정)';
+    ? `차량 할인 조건: ${selectedVehicleLabels.join(', ')}`
+    : '차량 할인 조건: 없음 (경차·저공해·다자녀·SUV)';
 
   els.recVehicleDrawer.classList.toggle('hidden', !state.rec.vehicleDrawerOpen);
   els.btnToggleVehicle.setAttribute('aria-expanded', String(state.rec.vehicleDrawerOpen));
@@ -641,7 +653,7 @@ function renderRecBenefits() {
     const warnCls = (b.tag === 'suv_tall' || b.tag === 'grade5_winter') ? 'is-warn' : '';
     return `
       <button type="button" class="benefit-chip ${warnCls} ${selected ? 'is-selected' : ''}" aria-pressed="${selected}" data-benefit="${escapeHtml(b.tag)}">
-        ${selected ? '✓ ' : ''}${escapeHtml(b.label)}
+        ${escapeHtml(b.label)}
       </button>
     `;
   }).join('');
@@ -652,12 +664,12 @@ function renderRecBenefits() {
   } else {
     els.recVisitGroup.classList.remove('hidden');
     const shortDest = (destName || '').split(' (')[0];
-    els.recVisitGroupTitle.textContent = `${shortDest} 방문 혜택`;
+    els.recVisitGroupTitle.textContent = `${shortDest} 방문 할인`;
     els.recVisitBenefits.innerHTML = relevantVisit.map((b) => {
       const selected = state.rec.selectedBenefits.has(b.tag);
       return `
         <button type="button" class="benefit-chip ${selected ? 'is-selected' : ''}" aria-pressed="${selected}" data-benefit="${escapeHtml(b.tag)}">
-          ${selected ? '✓ ' : ''}${escapeHtml(b.label)}
+          ${escapeHtml(b.label)}
         </button>
       `;
     }).join('');
@@ -666,12 +678,58 @@ function renderRecBenefits() {
   els.recClearBenefits.classList.toggle('hidden', state.rec.selectedBenefits.size === 0);
 }
 
+let lastRecRenderKey = '';
+
+function buildCardDetailsMarkup(lot, calc, searchAddr, matchedCodesJson) {
+  const encQuery = encodeURIComponent(searchAddr);
+  const naverUrl = `https://map.naver.com/p/search/${encQuery}`;
+  const kakaoUrl = `https://map.kakao.com/link/search/${encQuery}`;
+  const tmapUrl = `https://surl.tmobiapi.com/search?q=${encodeURIComponent(lot.name)}`;
+
+  return `
+    <details class="rank-details">
+      <summary>
+        <span>계산 근거 · 내비 · 입차 타이머</span>
+        <span aria-hidden="true">▾</span>
+      </summary>
+      <div class="rank-details-body">
+        <div class="navi-row">
+          <a class="navi-btn" href="${naverUrl}" target="_blank" rel="noopener noreferrer">네이버 지도</a>
+          <a class="navi-btn" href="${kakaoUrl}" target="_blank" rel="noopener noreferrer">카카오맵</a>
+          <a class="navi-btn" href="${tmapUrl}" target="_blank" rel="noopener noreferrer">티맵</a>
+        </div>
+
+        <button type="button" class="action-btn secondary" data-start-timer="${escapeHtml(lot.id)}" data-timer-codes="${matchedCodesJson}">
+          이 주차장에 입차 타이머 시작
+        </button>
+
+        ${Array.isArray(lot.checklist) && lot.checklist.length > 0 ? `
+          <div class="checklist-box">
+            <p class="checklist-title">출차 전 확인 사항</p>
+            <ul class="checklist-items">
+              ${lot.checklist.map((itemText) => `<li><label><input type="checkbox" /><span>${escapeHtml(itemText)}</span></label></li>`).join('')}
+            </ul>
+          </div>
+        ` : ''}
+
+        <div class="breakdown-box">
+          <dl class="breakdown-list">${renderBreakdownMarkup(calc.breakdown)}</dl>
+        </div>
+
+        <button type="button" class="action-btn" data-open-detail-lot="${escapeHtml(lot.id)}">
+          상세 계산기에서 직접 조절
+        </button>
+      </div>
+    </details>
+  `;
+}
+
 function renderRecRanking() {
   const destName = state.rec.selectedDestination;
   const entryHour = parseTimeToHourFloat(state.rec.entryTimeStr);
 
-  // 정렬 & 상황 필터 버튼 상태 동기화
-  els.recPriorityToggle.querySelectorAll('.seg-btn').forEach((btn) => {
+  // 우선순위 칩 & 상황 필터 동기화
+  els.recPriorityToggle.querySelectorAll('.chip-btn').forEach((btn) => {
     const active = btn.dataset.priority === state.rec.priority;
     btn.classList.toggle('is-active', active);
     btn.setAttribute('aria-pressed', String(active));
@@ -683,7 +741,14 @@ function renderRecRanking() {
   });
 
   if (!destName) {
-    els.recRankingList.innerHTML = '<p class="micro-hint">위에서 방문할 장소를 선택해 주세요.</p>';
+    els.recResultTitle.textContent = '추천 주차장';
+    els.recResultMeta.textContent = '목적지를 선택하면 바로 비교합니다';
+    els.recRankingList.innerHTML = `
+      <div class="empty-state">
+        <p class="empty-title">방문할 목적지를 선택해 주세요</p>
+        <p class="empty-desc">목적지·시간·할인 조건을 고르면 최적 주차장을 즉시 계산합니다.</p>
+      </div>
+    `;
     return;
   }
 
@@ -699,17 +764,20 @@ function renderRecRanking() {
   });
   state.rec.lastResult = res;
 
-  const dayLabel = state.rec.dayType === 'weekend' ? '주말·휴일' : '평일';
+  const dayLabel = state.rec.dayType === 'weekend' ? '주말·공휴일' : '평일';
   const clockMeta = entryHour !== null ? ` · ${state.rec.entryTimeStr} 입차` : '';
-  const filterMeta = res.filteredOutCount > 0 ? ` · 필터로 ${res.filteredOutCount}곳 제외` : '';
+  const filterMeta = res.filteredOutCount > 0 ? ` · ${res.filteredOutCount}곳 제외` : '';
   els.recResultTitle.textContent = `${destName.split(' (')[0]} 추천 주차장`;
   els.recResultMeta.textContent = `${dayLabel} ${formatDuration(state.rec.durationMinutes)}${clockMeta} · ${res.recommendations.length}곳 비교${filterMeta}`;
 
   if (res.recommendations.length === 0) {
     els.recRankingList.innerHTML = `
-      <div class="unlisted-box">
-        <p>선택한 조건(실내만/24시간/대형)에 맞는 주차장이 없습니다.</p>
-        <button type="button" class="outline-action-btn" id="btn-reset-situation-filters">상황 필터 해제하기</button>
+      <div class="empty-state">
+        <p class="empty-title">조건에 맞는 주차장이 없습니다</p>
+        <p class="empty-desc">선택한 필터(실내만·24시간·대형)를 해제하고 다시 확인해 보세요.</p>
+        <div class="empty-actions">
+          <button type="button" class="compact-action-btn is-primary" id="btn-reset-situation-filters">필터 초기화</button>
+        </div>
       </div>
     `;
     document.getElementById('btn-reset-situation-filters')?.addEventListener('click', () => {
@@ -721,92 +789,131 @@ function renderRecRanking() {
 
   const bestFee = res.recommendations[0].calc.finalFee;
   const expandedBenefits = expandUserBenefits(state.rec.selectedBenefits);
+  const renderKey = `${destName}|${state.rec.durationMinutes}|${state.rec.dayType}|${state.rec.priority}|${state.rec.entryTimeStr}|${[...state.rec.selectedBenefits].sort().join(',')}|${JSON.stringify(state.rec.filters)}`;
+  const shouldAnimate = lastRecRenderKey !== '' && lastRecRenderKey !== renderKey;
+  lastRecRenderKey = renderKey;
 
-  els.recRankingList.innerHTML = res.recommendations.map((item) => {
-    const { rank, lot, calc, isBlocked, heightBlocked, heightWarningText, closingBlocked, closingWarningText, savingsVsMain, reasonSummary } = item;
-    const medalLabel = rank === 1 ? '🥇 1순위' : (rank === 2 ? '🥈 2순위' : (rank === 3 ? '🥉 3순위' : `${rank}순위`));
-    const medalCls = rank <= 3 ? `rank-medal-${rank}` : 'rank-medal-other';
+  const renderNoticeLine = (item) => {
+    if (item.heightBlocked) {
+      return `<p class="notice-line is-danger"><span class="notice-tag">높이 제한</span><span>${escapeHtml(item.heightWarningText)}</span></p>`;
+    }
+    if (item.closingBlocked) {
+      return `<p class="notice-line is-danger"><span class="notice-tag">마감 주의</span><span>${escapeHtml(item.closingWarningText)}</span></p>`;
+    }
+    if (item.lot.caution) {
+      return `<p class="notice-line"><span class="notice-tag">참고</span><span>${escapeHtml(item.lot.caution)}</span></p>`;
+    }
+    return '';
+  };
 
-    let diffBadge = '';
+  const [heroItem, ...otherItems] = res.recommendations;
+
+  const renderHeroCard = (item) => {
+    const { lot, calc, walkMinutes, isBlocked, savingsVsMain, reasonSummary } = item;
+    const searchAddr = lot.address || lot.name;
+    const matchedCodesJson = escapeHtml(JSON.stringify(matchDiscountsForLot(lot, expandedBenefits)));
+    const walkBadge = walkMinutes <= 2
+      ? `<span class="badge badge-primary">직결 · 도보 ${walkMinutes}분</span>`
+      : `<span class="badge badge-warn">도보 ${walkMinutes}분</span>`;
+
+    let saveBadge = '';
     if (!isBlocked) {
-      if (savingsVsMain > 0) {
-        diffBadge = `<span class="rank-diff-tag">대표 대비 ${formatWon(savingsVsMain)} 절약</span>`;
-      } else if (rank > 1 && calc.finalFee > bestFee) {
-        diffBadge = `<span class="rank-diff-tag is-more">1순위 대비 +${formatWon(calc.finalFee - bestFee)}</span>`;
-      } else if (calc.savedAmount > 0) {
-        diffBadge = `<span class="rank-diff-tag">${formatWon(calc.savedAmount)} 절약</span>`;
-      }
+      if (savingsVsMain > 0) saveBadge = `<span class="badge badge-best">대표 대비 ${formatWon(savingsVsMain)} 절약</span>`;
+      else if (calc.savedAmount > 0) saveBadge = `<span class="badge badge-best">${formatWon(calc.savedAmount)} 절약</span>`;
     }
 
-    const searchAddr = lot.address || lot.name;
-    const encQuery = encodeURIComponent(searchAddr);
-    const naverUrl = `https://map.naver.com/p/search/${encQuery}`;
-    const kakaoUrl = `https://map.kakao.com/link/search/${encQuery}`;
-    const tmapUrl = `https://surl.tmobiapi.com/search?q=${encodeURIComponent(lot.name)}`;
-
-    const warnLine = heightBlocked
-      ? `<p class="rank-warn-line is-danger">⚠️ ${escapeHtml(heightWarningText)}</p>`
-      : (closingBlocked
-        ? `<p class="rank-warn-line is-danger">⏰ ${escapeHtml(closingWarningText)}</p>`
-        : (lot.caution ? `<p class="rank-warn-line">💡 ${escapeHtml(lot.caution)}</p>` : ''));
-
-    const matchedCodesJson = escapeHtml(JSON.stringify(matchDiscountsForLot(lot, expandedBenefits)));
+    const hasBlogLink = Boolean(lot.blogUrl);
 
     return `
-      <article class="rank-card ${rank === 1 && !isBlocked ? 'rank-1' : ''} ${isBlocked ? 'is-blocked' : ''}">
-        <div class="rank-head-line">
-          <span class="rank-medal ${medalCls}">${medalLabel}</span>
-          <h3 class="rank-lot-name">${escapeHtml(lot.name)}</h3>
-        </div>
-
-        <div class="rank-price-line">
-          <strong class="rank-final-price ${calc.finalFee === 0 ? 'is-free' : ''}">${calc.finalFee === 0 ? '무료 (0원)' : formatWon(calc.finalFee)}</strong>
-          ${calc.savedAmount > 0 ? `<s class="rank-orig-price">정가 ${formatWon(calc.originalFee)}</s>` : ''}
-          ${diffBadge}
-        </div>
-
-        <p class="rank-summary-line">${escapeHtml(reasonSummary)}</p>
-        ${warnLine}
-
-        <div class="rank-actions">
-          <button type="button" class="rank-action-btn" data-copy-addr="${escapeHtml(searchAddr)}">주소 복사</button>
-          <a class="rank-action-btn primary" href="${escapeHtml(lot.blogUrl || state.sourceBlog.url)}" target="_blank" rel="noopener noreferrer">블로그 팁 ↗</a>
-        </div>
-
-        <details class="rank-details">
-          <summary>계산 근거 · 내비 길찾기 · 출차 체크 · 주차 타이머 ▾</summary>
-          <div class="rank-details-body">
-            <div class="navi-row">
-              <a class="navi-btn" href="${naverUrl}" target="_blank" rel="noopener noreferrer">네이버 지도 ↗</a>
-              <a class="navi-btn" href="${kakaoUrl}" target="_blank" rel="noopener noreferrer">카카오맵 ↗</a>
-              <a class="navi-btn" href="${tmapUrl}" target="_blank" rel="noopener noreferrer">티맵 검색 ↗</a>
-            </div>
-
-            <button type="button" class="rank-action-btn soft" data-start-timer="${escapeHtml(lot.id)}" data-timer-codes="${matchedCodesJson}">
-              ⏱ 이 주차장에 지금 입차 기록 (실시간 타이머)
-            </button>
-
-            ${Array.isArray(lot.checklist) && lot.checklist.length > 0 ? `
-              <div class="checklist-box">
-                <p class="checklist-title">출차 전 실수 방지 체크리스트</p>
-                <ul class="checklist-items">
-                  ${lot.checklist.map((itemText) => `<li><label><input type="checkbox" /><span>${escapeHtml(itemText)}</span></label></li>`).join('')}
-                </ul>
-              </div>
-            ` : ''}
-
-            <div class="breakdown-box">
-              <dl class="breakdown-list">${renderBreakdownMarkup(calc.breakdown)}</dl>
-            </div>
-
-            <button type="button" class="rank-action-btn" data-open-detail-lot="${escapeHtml(lot.id)}">
-              상세 계산기에서 직접 조절하기 →
-            </button>
+      <article class="rank-card-hero ${isBlocked ? 'is-blocked' : ''}">
+        <div class="hero-top-badges">
+          <div class="hero-badge-group">
+            <span class="badge ${isBlocked ? 'badge-danger' : 'badge-best'}">${isBlocked ? '이용 제한' : '1순위 추천'}</span>
+            ${walkBadge}
           </div>
-        </details>
+          ${lot.verified ? '<span class="badge badge-neutral">검증 요금</span>' : ''}
+        </div>
+
+        <h3 class="hero-lot-name">${escapeHtml(lot.name)}</h3>
+
+        <div class="hero-price-row">
+          <strong class="hero-price ${calc.finalFee === 0 ? 'is-free' : ''} ${shouldAnimate ? 'price-updated' : ''}">${calc.finalFee === 0 ? '무료 (0원)' : formatWon(calc.finalFee)}</strong>
+          ${calc.savedAmount > 0 ? `<s class="rank-orig-price">정가 ${formatWon(calc.originalFee)}</s>` : ''}
+          ${saveBadge}
+        </div>
+
+        <p class="hero-reason">${escapeHtml(reasonSummary)}</p>
+        ${renderNoticeLine(item)}
+
+        <div class="rank-actions ${hasBlogLink ? '' : 'is-single'}">
+          <button type="button" class="action-btn" data-copy-addr="${escapeHtml(searchAddr)}">주소 복사</button>
+          ${hasBlogLink ? `<a class="action-btn primary" href="${escapeHtml(lot.blogUrl)}" target="_blank" rel="noopener noreferrer">그로비트 상세 정리 보기</a>` : ''}
+        </div>
+
+        ${buildCardDetailsMarkup(lot, calc, searchAddr, matchedCodesJson)}
       </article>
     `;
-  }).join('');
+  };
+
+  const renderCompactCard = (item) => {
+    const { rank, lot, calc, walkMinutes, isBlocked, savingsVsMain, reasonSummary } = item;
+    const searchAddr = lot.address || lot.name;
+    const matchedCodesJson = escapeHtml(JSON.stringify(matchDiscountsForLot(lot, expandedBenefits)));
+    const hasBlogLink = Boolean(lot.blogUrl);
+
+    let diffHtml = '';
+    if (!isBlocked) {
+      if (calc.finalFee === bestFee) {
+        diffHtml = savingsVsMain > 0
+          ? `<span class="compact-diff is-save">대표 대비 -${formatWon(savingsVsMain)}</span>`
+          : `<span class="compact-diff is-save">1순위와 동일</span>`;
+      } else if (calc.finalFee > bestFee) {
+        diffHtml = `<span class="compact-diff">+${formatWon(calc.finalFee - bestFee)}</span>`;
+      }
+    } else {
+      diffHtml = `<span class="compact-diff" style="color: var(--status-danger);">이용 제한</span>`;
+    }
+
+    return `
+      <article class="rank-card-compact ${isBlocked ? 'is-blocked' : ''}">
+        <div class="compact-main-row">
+          <div class="compact-left">
+            <div class="compact-title-row">
+              <span class="badge ${isBlocked ? 'badge-danger' : 'badge-neutral'}">${rank}순위</span>
+              <h3 class="compact-lot-name">${escapeHtml(lot.name)}</h3>
+            </div>
+            <p class="compact-meta">${escapeHtml(reasonSummary)}</p>
+          </div>
+          <div class="compact-right">
+            <strong class="compact-price ${calc.finalFee === 0 ? 'is-free' : ''} ${shouldAnimate ? 'price-updated' : ''}">${calc.finalFee === 0 ? '무료' : formatWon(calc.finalFee)}</strong>
+            ${diffHtml}
+          </div>
+        </div>
+
+        ${renderNoticeLine(item)}
+
+        <div class="compact-actions">
+          <button type="button" class="compact-action-btn" data-copy-addr="${escapeHtml(searchAddr)}">주소 복사</button>
+          ${hasBlogLink ? `<a class="compact-action-btn is-primary" href="${escapeHtml(lot.blogUrl)}" target="_blank" rel="noopener noreferrer">그로비트 상세 정리 보기</a>` : ''}
+        </div>
+
+        ${buildCardDetailsMarkup(lot, calc, searchAddr, matchedCodesJson)}
+      </article>
+    `;
+  };
+
+  const parts = [renderHeroCard(heroItem)];
+  if (otherItems.length > 0) {
+    parts.push(`<p class="compact-section-label">다른 후보 비교 (${otherItems.length}곳)</p>`);
+    parts.push(...otherItems.map(renderCompactCard));
+  }
+
+  els.recRankingList.innerHTML = parts.join('');
+  if (shouldAnimate) {
+    els.recRankingList.classList.remove('is-animating');
+    void els.recRankingList.offsetWidth;
+    els.recRankingList.classList.add('is-animating');
+  }
 }
 
 function renderRecAll() {
@@ -861,7 +968,7 @@ function renderBlogLotList() {
   const filtered = getFilteredBlogLots();
   els.lotCountBadge.textContent = `${filtered.length}곳`;
   if (filtered.length === 0) {
-    els.lotList.innerHTML = `<div class="unlisted-box"><p>조건에 맞는 주차장이 없습니다.</p></div>`;
+    els.lotList.innerHTML = `<div class="empty-state"><p class="empty-title">검색 결과가 없습니다</p><p class="empty-desc">다른 키워드나 카테고리를 선택해 주세요.</p></div>`;
     return;
   }
   els.lotList.innerHTML = filtered.map((lot) => {
@@ -870,7 +977,7 @@ function renderBlogLotList() {
       <button type="button" class="lot-card ${isSel ? 'is-selected' : ''}" role="option" aria-selected="${isSel}" data-lot-id="${escapeHtml(lot.id)}">
         <div class="lot-card-top">
           <span class="lot-name">${escapeHtml(lot.name)}</span>
-          <span class="pill pill-muted">${escapeHtml(lot.category)}</span>
+          <span class="badge badge-neutral">${escapeHtml(lot.category)}</span>
         </div>
         <div class="lot-meta-line">${escapeHtml(summarizeLotRate(lot))}</div>
       </button>
@@ -935,7 +1042,7 @@ function renderBlogCalculation() {
 
   const isStackable = lot.discountPolicy === 'stackable';
   els.discountPolicyBadge.textContent = isStackable ? '중복 합산' : '중복 불가 · 최대 1개';
-  els.discountPolicyBadge.className = `pill ${isStackable ? 'pill-green' : 'pill-blue'}`;
+  els.discountPolicyBadge.className = `badge ${isStackable ? 'badge-best' : 'badge-primary'}`;
   els.discountPolicyDesc.textContent = isStackable
     ? '체크한 할인이 순차 합산됩니다.'
     : '여러 개를 체크해도 가장 절약되는 1개만 자동 적용됩니다.';
@@ -995,7 +1102,13 @@ function renderBlogCalculation() {
     els.resultOriginalRow.classList.add('hidden');
   }
 
-  els.resultFinalFee.textContent = result.finalFee === 0 ? '무료 (0원)' : formatWon(result.finalFee);
+  const nextBlogFeeText = result.finalFee === 0 ? '무료 (0원)' : formatWon(result.finalFee);
+  if (els.resultFinalFee.textContent !== nextBlogFeeText) {
+    els.resultFinalFee.textContent = nextBlogFeeText;
+    els.resultFinalFee.classList.remove('price-updated');
+    void els.resultFinalFee.offsetWidth;
+    els.resultFinalFee.classList.add('price-updated');
+  }
   els.resultFinalFee.classList.toggle('is-free', result.finalFee === 0);
   els.resultBreakdown.innerHTML = renderBreakdownMarkup(result.breakdown);
 
@@ -1006,8 +1119,13 @@ function renderBlogCalculation() {
     els.tipsBox.classList.add('hidden');
   }
 
-  els.btnBlogCta.href = lot.blogUrl || state.sourceBlog.url;
-  els.resultLastUpdated.textContent = `데이터 기준일: ${lot.lastUpdated || '-'} (${lot.verified ? '블로그 검증' : '자동반영'})`;
+  if (lot.blogUrl) {
+    els.btnBlogCta.href = lot.blogUrl;
+    els.btnBlogCta.classList.remove('hidden');
+  } else {
+    els.btnBlogCta.classList.add('hidden');
+  }
+  els.resultLastUpdated.textContent = `기준일: ${lot.lastUpdated || '-'} (${lot.verified ? '검증' : '자동반영'})`;
 }
 
 /* ================= 탭 3: 직접 입력 & A vs B 비교 ================= */
@@ -1077,9 +1195,9 @@ function renderCustomCompare() {
   if (diff === 0) {
     els.cmpWinnerBanner.textContent = `두 주차장의 예상 요금이 ${formatWon(resA.finalFee)}으로 동일합니다.`;
   } else if (resA.finalFee < resB.finalFee) {
-    els.cmpWinnerBanner.textContent = `🏆 ${state.custom.cmpA.name}이(가) ${formatWon(diff)} 더 저렴합니다!`;
+    els.cmpWinnerBanner.textContent = `${state.custom.cmpA.name}이(가) ${formatWon(diff)} 저렴합니다.`;
   } else {
-    els.cmpWinnerBanner.textContent = `🏆 ${state.custom.cmpB.name}이(가) ${formatWon(diff)} 더 저렴합니다!`;
+    els.cmpWinnerBanner.textContent = `${state.custom.cmpB.name}이(가) ${formatWon(diff)} 저렴합니다.`;
   }
 }
 
@@ -1175,7 +1293,14 @@ function bindEvents() {
   });
 
   els.recPresetChips.addEventListener('click', (e) => {
-    const btn = e.target.closest('.mini-preset');
+    const btn = e.target.closest('.chip-btn');
+    if (!btn) return;
+    state.rec.durationMinutes = Number(btn.dataset.rmin);
+    renderRecAll();
+  });
+
+  els.recExtraPresets?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.sub-chip-btn');
     if (!btn) return;
     state.rec.durationMinutes = Number(btn.dataset.rmin);
     renderRecAll();
@@ -1200,7 +1325,7 @@ function bindEvents() {
   });
 
   els.recEntryPresets.addEventListener('click', (e) => {
-    const btn = e.target.closest('.mini-preset');
+    const btn = e.target.closest('.sub-chip-btn');
     if (!btn) return;
     const v = btn.dataset.entry;
     state.rec.entryTimeStr = v === 'now' ? getCurrentHHMM() : v;
@@ -1243,7 +1368,7 @@ function bindEvents() {
   });
 
   els.recPriorityToggle.addEventListener('click', (e) => {
-    const btn = e.target.closest('.seg-btn');
+    const btn = e.target.closest('.chip-btn');
     if (!btn) return;
     state.rec.priority = btn.dataset.priority;
     renderRecRanking();
@@ -1265,10 +1390,10 @@ function bindEvents() {
     const top2 = res.recommendations[1];
     const shareUrl = buildDeepLinkUrl();
     const lines = [
-      `[그로비트 주차 추천] ${res.destinationName} (${formatDuration(state.rec.durationMinutes)})`,
-      `🥇 1순위: ${top1.lot.name} (${top1.calc.finalFee === 0 ? '무료' : formatWon(top1.calc.finalFee)})`,
+      `[그로비트 주차장 추천] ${res.destinationName} (${formatDuration(state.rec.durationMinutes)})`,
+      `1순위: ${top1.lot.name} (${top1.calc.finalFee === 0 ? '무료' : formatWon(top1.calc.finalFee)})`,
     ];
-    if (top2) lines.push(`🥈 2순위: ${top2.lot.name} (${top2.calc.finalFee === 0 ? '무료' : formatWon(top2.calc.finalFee)})`);
+    if (top2) lines.push(`2순위: ${top2.lot.name} (${top2.calc.finalFee === 0 ? '무료' : formatWon(top2.calc.finalFee)})`);
     lines.push(shareUrl);
     const shareText = lines.join('\n');
 
@@ -1280,7 +1405,7 @@ function bindEvents() {
         // 사용자 취소 또는 미지원 시 클립보드 폴백
       }
     }
-    await copyToClipboard(shareText, '추천 결과와 공유 링크가 복사되었습니다!');
+    await copyToClipboard(shareText, '추천 결과와 공유 링크를 복사했습니다.');
   });
 
   // 추천 카드 내부 액션 (주소 복사 / 타이머 시작 / 상세 계산기 열기)
@@ -1505,7 +1630,7 @@ async function fetchLatestPayload() {
 
 function updateHeaderStatsBadge() {
   if (!els.headerStatsBadge) return;
-  els.headerStatsBadge.innerHTML = `<span class="header-live-dot" aria-hidden="true"></span>${state.destinations.length}곳 · ${state.lots.length}개 주차장`;
+  els.headerStatsBadge.textContent = `${state.destinations.length}개 지역 · ${state.lots.length}개 주차장`;
 }
 
 function applyPayload(payload, { isRefresh = false } = {}) {
@@ -1523,7 +1648,7 @@ function applyPayload(payload, { isRefresh = false } = {}) {
   updateHeaderStatsBadge();
   els.btnRequestPlace.href = getRequestPlaceUrl();
   if (state.sourceBlog.requestPostUrl) {
-    els.btnRequestPlace.textContent = '블로그 댓글로 추가 요청 ↗';
+    els.btnRequestPlace.textContent = '블로그 댓글로 추가 요청';
   }
 
   if (!isRefresh) {
