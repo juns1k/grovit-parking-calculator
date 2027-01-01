@@ -19,9 +19,11 @@ import {
 } from './recommender.js';
 
 const DATA_URL = './data/parking-lots.json';
+const APP_VERSION = '__DEPLOY_VERSION__';
+const VERSIONED_DATA_URL = APP_VERSION.startsWith('__') ? DATA_URL : `${DATA_URL}?v=${APP_VERSION}`;
 const VEHICLE_PREF_KEY = 'grovit_parking_vehicle_benefits_v1';
 const ACTIVE_TIMER_KEY = 'grovit_parking_active_timer_v1';
-const BASE_CATEGORIES = ['전체', '쇼핑몰', '도심·명소', '공항·역', '공항', '병원', '컨벤션', '공연·전시', '레저·테마파크', '공원'];
+const BASE_CATEGORIES = ['전체', '공항', '기차역', '쇼핑몰', '공영·환승', '도심·명소', '병원', '컨벤션', '공연·전시', '레저·테마파크', '공원'];
 const POPULAR_DEST_ORDER = [
   '인천공항 (제1·2터미널)',
   '코엑스 (삼성역)',
@@ -29,8 +31,6 @@ const POPULAR_DEST_ORDER = [
   '김포공항',
   '서울역 (KTX)',
   '고척스카이돔',
-  '삼성서울병원',
-  '스타필드 수원',
 ];
 
 function isWeekendToday() {
@@ -499,6 +499,7 @@ function getQuickDestinations() {
     }
   }
   for (const name of POPULAR_DEST_ORDER) {
+    if (ordered.length >= 6) break;
     const found = state.destinations.find((d) => d.name === name);
     if (found && !added.has(found.name)) {
       ordered.push(found);
@@ -506,7 +507,7 @@ function getQuickDestinations() {
     }
   }
   for (const d of state.destinations) {
-    if (ordered.length >= 8) break;
+    if (ordered.length >= 6) break;
     if (!added.has(d.name)) {
       ordered.push(d);
       added.add(d.name);
@@ -880,7 +881,9 @@ function renderRecRanking() {
 
     let diffHtml = '';
     if (!isBlocked) {
-      if (calc.finalFee === bestFee) {
+      if (calc.finalFee < bestFee) {
+        diffHtml = `<span class="compact-diff is-save">1순위 대비 -${formatWon(bestFee - calc.finalFee)}</span>`;
+      } else if (calc.finalFee === bestFee) {
         diffHtml = savingsVsMain > 0
           ? `<span class="compact-diff is-save">대표 대비 ${formatWon(savingsVsMain)} 절약</span>`
           : `<span class="compact-diff is-save">1순위와 동일</span>`;
@@ -997,12 +1000,19 @@ function renderBlogLotList() {
   }
   els.lotList.innerHTML = filtered.map((lot) => {
     const isSel = lot.id === state.blog.selectedLotId;
+    const primaryDest = Array.isArray(lot.destinations) && lot.destinations.length > 0
+      ? lot.destinations.map((dn) => dn.split(' (')[0].split(' · ')[0]).join('·')
+      : '';
+    const destRoleText = primaryDest
+      ? `${primaryDest} ${lot.role === 'main' ? '대표' : '인근 대안'}`
+      : '';
     return `
       <button type="button" class="lot-card ${isSel ? 'is-selected' : ''}" role="option" aria-selected="${isSel}" data-lot-id="${escapeHtml(lot.id)}">
         <div class="lot-card-top">
           <span class="lot-name">${escapeHtml(lot.name)}</span>
           <span class="badge badge-neutral">${escapeHtml(lot.category)}</span>
         </div>
+        ${destRoleText ? `<div class="lot-dest-sub">${escapeHtml(destRoleText)}</div>` : ''}
         <div class="lot-meta-line">${escapeHtml(summarizeLotRate(lot))}</div>
       </button>
     `;
@@ -1102,7 +1112,7 @@ function renderBlogCalculation() {
     els.btnClearDiscounts.classList.toggle('hidden', state.blog.selectedDiscounts.size === 0);
   }
 
-  const dayLabel = state.blog.dayType === 'weekend' ? '주말·휴일' : '평일';
+  const dayLabel = state.blog.dayType === 'weekend' ? '주말·공휴일' : '평일';
   els.resultLotMeta.textContent = `${lot.name} · ${dayLabel} · ${formatDuration(durationMinutes)}`;
 
   if (result.graceApplied) {
@@ -1238,7 +1248,35 @@ function syncCustomInputsFromState() {
   els.customDiscountFixed.value = String(c.discountFixed);
 }
 
-function switchMode(nextMode) {
+let blogTabInitialized = false;
+let customTabInitialized = false;
+
+function syncBlogLotFromRecommend() {
+  const destName = state.rec.selectedDestination;
+  if (!destName || state.lots.length === 0) return;
+
+  const currentLot = state.lots.find((l) => l.id === state.blog.selectedLotId);
+  const alreadyMatchesDest = currentLot && Array.isArray(currentLot.destinations) && currentLot.destinations.includes(destName);
+
+  if (!alreadyMatchesDest) {
+    const topRecLot = state.rec.lastResult?.recommendations?.[0]?.lot
+      || getLotsForDestination(destName, state.lots)[0];
+    if (topRecLot) {
+      state.blog.selectedLotId = topRecLot.id;
+      const expanded = expandUserBenefits(state.rec.selectedBenefits);
+      state.blog.selectedDiscounts = new Set(matchDiscountsForLot(topRecLot, expanded));
+    }
+    state.blog.selectedCategory = '전체';
+    state.blog.searchQuery = '';
+    els.lotSearch.value = '';
+    els.lotSearchClear.classList.add('hidden');
+  }
+
+  state.blog.dayType = state.rec.dayType;
+  state.blog.durationMinutes = state.rec.durationMinutes;
+}
+
+function switchMode(nextMode, { preserveBlogLot = false } = {}) {
   state.mode = nextMode;
   const tabMap = [
     ['recommend', els.tabBtnRecommend, els.panelRecommend],
@@ -1251,11 +1289,25 @@ function switchMode(nextMode) {
     btn.setAttribute('aria-selected', String(active));
     panel.classList.toggle('hidden', !active);
   }
-  if (nextMode === 'recommend') renderRecAll();
-  else if (nextMode === 'blog') {
+
+  if (nextMode === 'recommend') {
+    renderRecAll();
+  } else if (nextMode === 'blog') {
+    if (!preserveBlogLot) {
+      syncBlogLotFromRecommend();
+    }
+    blogTabInitialized = true;
+    renderBlogCategories();
+    renderBlogLotList();
     renderBlogDurationControls();
     renderBlogCalculation();
+    const selCard = els.lotList.querySelector('.lot-card.is-selected');
+    selCard?.scrollIntoView({ block: 'nearest' });
   } else {
+    if (!customTabInitialized) {
+      syncCustomInputsFromState();
+      customTabInitialized = true;
+    }
     renderCustomCalculation();
     renderCustomCompare();
   }
@@ -1452,9 +1504,14 @@ function bindEvents() {
       state.blog.selectedLotId = detailBtn.dataset.openDetailLot;
       state.blog.dayType = state.rec.dayType;
       state.blog.durationMinutes = state.rec.durationMinutes;
-      state.blog.selectedDiscounts.clear();
-      renderBlogLotList();
-      switchMode('blog');
+      state.blog.selectedCategory = '전체';
+      state.blog.searchQuery = '';
+      els.lotSearch.value = '';
+      els.lotSearchClear.classList.add('hidden');
+      const targetLot = state.lots.find((l) => l.id === state.blog.selectedLotId);
+      const expanded = expandUserBenefits(state.rec.selectedBenefits);
+      state.blog.selectedDiscounts = new Set(targetLot ? matchDiscountsForLot(targetLot, expanded) : []);
+      switchMode('blog', { preserveBlogLot: true });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   });
@@ -1640,10 +1697,11 @@ function computeDataSignature(payload) {
   ].join('|');
 }
 
-async function fetchLatestPayload() {
-  const freshUrl = `${DATA_URL}?t=${Date.now()}`;
+async function fetchLatestPayload({ revalidate = false } = {}) {
   try {
-    const resp = await fetch(freshUrl, { cache: 'no-store' });
+    const resp = revalidate
+      ? await fetch(VERSIONED_DATA_URL, { cache: 'no-cache' })
+      : await fetch(VERSIONED_DATA_URL);
     if (resp.ok) return await resp.json();
   } catch {
     // 오프라인(지하주차장 등) 시 Service Worker 캐시 폴백
@@ -1667,7 +1725,8 @@ function applyPayload(payload, { isRefresh = false } = {}) {
     state.rec.selectedDestination = state.destinations.find((d) => d.name === '코엑스 (삼성역)')?.name || state.destinations[0]?.name || null;
   }
   if (!state.blog.selectedLotId || !state.lots.some((l) => l.id === state.blog.selectedLotId)) {
-    state.blog.selectedLotId = state.lots[0]?.id || null;
+    const initialDestLot = getLotsForDestination(state.rec.selectedDestination, state.lots)[0];
+    state.blog.selectedLotId = initialDestLot?.id || state.lots[0]?.id || null;
   }
 
   updateHeaderStatsBadge();
@@ -1680,11 +1739,21 @@ function applyPayload(payload, { isRefresh = false } = {}) {
     applyUrlParams();
   }
 
-  renderRecAll();
-  renderBlogCategories();
-  renderBlogLotList();
-  renderBlogDurationControls();
-  renderBlogCalculation();
+  // 초기 DOM 경량화: 현재 열린 탭만 렌더링 (상세 계산 103개·직접 비교는 탭 전환 시 지연 렌더링)
+  if (state.mode === 'recommend') {
+    renderRecAll();
+  } else if (state.mode === 'blog') {
+    blogTabInitialized = true;
+    renderBlogCategories();
+    renderBlogLotList();
+    renderBlogDurationControls();
+    renderBlogCalculation();
+  } else {
+    customTabInitialized = true;
+    syncCustomInputsFromState();
+    renderCustomCalculation();
+    renderCustomCompare();
+  }
   renderActiveTimer();
 }
 
@@ -1698,7 +1767,7 @@ async function checkForLiveUpdates() {
   }
 
   try {
-    const payload = await fetchLatestPayload();
+    const payload = await fetchLatestPayload({ revalidate: true });
     const sig = computeDataSignature(payload);
     if (lastDataSignature && sig !== lastDataSignature) {
       lastDataSignature = sig;
@@ -1754,13 +1823,10 @@ async function bootstrap() {
   els.exitDatetime.value = state.blog.exitDatetime;
 
   bindEvents();
-  syncCustomInputsFromState();
-  renderCustomCalculation();
-  renderCustomCompare();
   registerServiceWorker();
 
   try {
-    const payload = await fetchLatestPayload();
+    const payload = await fetchLatestPayload({ revalidate: false });
     lastDataSignature = computeDataSignature(payload);
     lastLiveCheckAt = Date.now();
     applyPayload(payload, { isRefresh: false });

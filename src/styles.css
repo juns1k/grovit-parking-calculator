@@ -309,27 +309,32 @@ button {
   cursor: pointer;
 }
 
-/* 목적지 빠른 선택 칩 (가로 스크롤, 44px 높이) */
+/* 목적지 빠른 선택 칩 (2줄 깔끔 정렬 — 텍스트 잘림 방지, 44px 높이) */
+.quick-dest-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
 .chip-row {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
-.chip-row::-webkit-scrollbar { display: none; }
 
 .quick-dest-chip {
-  flex: 0 0 auto;
   min-height: var(--touch-min);
-  padding: 0 14px;
+  padding: 0 8px;
   border: 1px solid var(--border);
   background: var(--bg-surface);
   color: var(--text-secondary);
   border-radius: var(--radius-md);
-  font-size: 0.82rem;
+  font-size: 0.81rem;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .quick-dest-chip:hover:not(.is-selected) { border-color: var(--border-strong); color: var(--text-primary); }
 .quick-dest-chip.is-selected {
@@ -902,6 +907,7 @@ button {
 .lot-card.is-selected { border-color: var(--primary); background: var(--primary-soft); }
 .lot-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
 .lot-name { font-size: 0.9rem; font-weight: 700; color: var(--text-primary); }
+.lot-dest-sub { font-size: 0.75rem; font-weight: 600; color: var(--primary); margin-bottom: 2px; }
 .lot-meta-line { font-size: 0.77rem; color: var(--text-secondary); }
 
 .sub-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: var(--space-3); }

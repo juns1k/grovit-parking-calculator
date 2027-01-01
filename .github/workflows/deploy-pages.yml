@@ -59,16 +59,19 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
-      - name: Stamp cache-busting deploy version (instant update on existing links)
+      - name: Stamp cache-busting deploy version (stable per commit SHA)
         run: |
-          BUILD_VER="${GITHUB_SHA::8}-$(date -u +%Y%m%d%H%M%S)"
+          BUILD_VER="${GITHUB_SHA::8}"
           echo "Stamping deploy version: $BUILD_VER"
-          sed -i "s/__DEPLOY_VERSION__/${BUILD_VER}/g" index.html sw.js
+          sed -i "s/__DEPLOY_VERSION__/${BUILD_VER}/g" index.html src/app.js sw.js
 
       - name: Upload static site artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: '.'
+
+      - name: Wait for artifact index consistency
+        run: sleep 3
 
       - name: Deploy to GitHub Pages
         id: deployment

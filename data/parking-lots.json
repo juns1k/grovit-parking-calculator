@@ -6,7 +6,7 @@
     "rssUrl": "https://rss.blog.naver.com/spaec04.xml",
     "requestPostUrl": ""
   },
-  "updatedAt": "2026-12-31",
+  "updatedAt": "2027-01-01",
   "destinations": [
     {
       "id": "incheon-airport",
@@ -28,7 +28,7 @@
     {
       "id": "seoul-station",
       "name": "서울역 (KTX)",
-      "category": "공항·역",
+      "category": "기차역",
       "region": "서울 용산구",
       "aliases": [
         "서울역 KTX",
@@ -214,7 +214,7 @@
     {
       "id": "yongsan-station",
       "name": "용산역 (KTX)",
-      "category": "공항·역",
+      "category": "기차역",
       "region": "서울 용산구",
       "aliases": [
         "아이파크몰",
@@ -249,7 +249,7 @@
     {
       "id": "suseo-station",
       "name": "수서역 (SRT)",
-      "category": "공항·역",
+      "category": "기차역",
       "region": "서울 강남구",
       "aliases": [
         "SRT 수서",
@@ -438,19 +438,11 @@
         },
         {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀 이상·막내 만18세 이하)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "인천공항 전용 parking.airport.kr 사전등록 필수(김포공항과 별개) · 미등록 시 출차 30일 내 사후환불"
-        },
-        {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "인천공항 전용 parking.airport.kr 사전등록 시 2년간 50% 자동 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 인천공항 전용 parking.airport.kr 사전등록 필수(김포공항과 별개) · 미등록 시 출차 30일 내 사후환불"
         },
         {
           "code": "disabled",
@@ -545,19 +537,11 @@
         },
         {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀 이상·막내 만18세 이하)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "인천공항 전용 parking.airport.kr 사전등록 필수(김포공항과 별개) · 미등록 시 출차 30일 내 사후환불"
-        },
-        {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "인천공항 전용 parking.airport.kr 사전등록 시 2년간 50% 자동 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 인천공항 전용 parking.airport.kr 사전등록 필수(김포공항과 별개) · 미등록 시 출차 30일 내 사후환불"
         },
         {
           "code": "disabled",
@@ -653,19 +637,11 @@
         },
         {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀 이상·막내 만18세 이하)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "인천공항 전용 parking.airport.kr 사전등록 필수(김포공항과 별개) · 미등록 시 출차 30일 내 사후환불"
-        },
-        {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "인천공항 전용 parking.airport.kr 사전등록 시 2년간 50% 자동 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 인천공항 전용 parking.airport.kr 사전등록 필수(김포공항과 별개) · 미등록 시 출차 30일 내 사후환불"
         },
         {
           "code": "disabled",
@@ -700,7 +676,7 @@
       "destinations": [
         "서울역 (KTX)"
       ],
-      "category": "공항·역",
+      "category": "기차역",
       "region": "서울 용산구",
       "role": "main",
       "walkMinutes": 2,
@@ -751,19 +727,11 @@
         },
         {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀 이상)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "사전 등록 필수 · 50% 감면"
-        },
-        {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 사전 등록 필수 · 50% 감면"
         },
         {
           "code": "disabled",
@@ -805,7 +773,7 @@
       "destinations": [
         "서울역 (KTX)"
       ],
-      "category": "공항·역",
+      "category": "공영·환승",
       "region": "서울 용산구",
       "role": "public",
       "walkMinutes": 7,
@@ -902,7 +870,7 @@
       "destinations": [
         "서울역 (KTX)"
       ],
-      "category": "공항·역",
+      "category": "공영·환승",
       "region": "서울 용산구",
       "role": "public",
       "walkMinutes": 8,
@@ -998,7 +966,7 @@
       "destinations": [
         "서울역 (KTX)"
       ],
-      "category": "공항·역",
+      "category": "쇼핑몰",
       "region": "서울 중구",
       "role": "alt",
       "walkMinutes": 1,
@@ -1068,7 +1036,7 @@
       "destinations": [
         "서울역 (KTX)"
       ],
-      "category": "공항·역",
+      "category": "기차역",
       "region": "서울 중구",
       "role": "alt",
       "walkMinutes": 3,
@@ -1375,7 +1343,7 @@
       "destinations": [
         "고척스카이돔"
       ],
-      "category": "공연·전시",
+      "category": "공영·환승",
       "region": "서울 구로구",
       "role": "public",
       "walkMinutes": 18,
@@ -1441,20 +1409,12 @@
           "note": "50% 감면"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울 다둥이 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울 다둥이 50% 감면"
         }
       ],
       "discountPolicy": "highest_only",
@@ -1606,20 +1566,12 @@
           "note": "50% 감면"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울 다둥이 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울 다둥이 50% 감면"
         }
       ],
       "discountPolicy": "highest_only",
@@ -1691,7 +1643,7 @@
       "destinations": [
         "스타필드 수원"
       ],
-      "category": "쇼핑몰",
+      "category": "공영·환승",
       "region": "경기 수원시",
       "role": "public",
       "walkMinutes": 10,
@@ -1765,19 +1717,11 @@
         },
         {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀 이상)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "막내 만 18세 이하 50% 감면"
-        },
-        {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 막내 만 18세 이하 50% 감면"
         },
         {
           "code": "pregnant",
@@ -1807,7 +1751,7 @@
       "destinations": [
         "스타필드 수원"
       ],
-      "category": "쇼핑몰",
+      "category": "공영·환승",
       "region": "경기 수원시",
       "role": "public",
       "walkMinutes": 9,
@@ -1881,19 +1825,11 @@
         },
         {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀 이상)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "막내 만 18세 이하 50% 감면"
-        },
-        {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 막내 만 18세 이하 50% 감면"
         },
         {
           "code": "pregnant",
@@ -2006,7 +1942,7 @@
       "destinations": [
         "삼성서울병원"
       ],
-      "category": "병원",
+      "category": "공영·환승",
       "region": "서울 강남구",
       "role": "public",
       "walkMinutes": 5,
@@ -2076,20 +2012,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         }
       ],
       "discountPolicy": "highest_only",
@@ -2110,7 +2038,7 @@
       "destinations": [
         "삼성서울병원"
       ],
-      "category": "병원",
+      "category": "공영·환승",
       "region": "서울 강남구",
       "role": "public",
       "walkMinutes": 10,
@@ -2180,20 +2108,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         }
       ],
       "discountPolicy": "highest_only",
@@ -2269,19 +2189,11 @@
         },
         {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀 이상)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "사전 등록 필수 (미등록 시 30일 내 사후환불)"
-        },
-        {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "사전 등록 필수 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 사전 등록 필수 (미등록 시 30일 내 사후환불)"
         },
         {
           "code": "disabled",
@@ -2377,19 +2289,11 @@
         },
         {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀 이상)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "사전 등록 시 50% 감면"
-        },
-        {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 사전 등록 시 50% 감면"
         },
         {
           "code": "disabled",
@@ -2428,7 +2332,7 @@
       "destinations": [
         "김포공항"
       ],
-      "category": "공항",
+      "category": "쇼핑몰",
       "region": "서울 강서구",
       "role": "alt",
       "walkMinutes": 5,
@@ -2506,7 +2410,7 @@
       "destinations": [
         "김포공항"
       ],
-      "category": "공항",
+      "category": "공연·전시",
       "region": "서울 강서구",
       "role": "public",
       "walkMinutes": 7,
@@ -2561,19 +2465,11 @@
         },
         {
           "code": "multichild_2",
-          "label": "다자녀",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "50% 감면"
-        },
-        {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀+)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 50% 감면"
         },
         {
           "code": "disabled",
@@ -2616,7 +2512,7 @@
       "destinations": [
         "김포공항"
       ],
-      "category": "공항",
+      "category": "공영·환승",
       "region": "서울 강서구",
       "role": "public",
       "walkMinutes": 12,
@@ -2700,19 +2596,11 @@
         },
         {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀 이상)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "50% 감면"
-        },
-        {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 50% 감면"
         }
       ],
       "discountPolicy": "highest_only",
@@ -2826,7 +2714,7 @@
       "destinations": [
         "서울아산병원"
       ],
-      "category": "병원",
+      "category": "공영·환승",
       "region": "서울 송파구",
       "role": "public",
       "walkMinutes": 3,
@@ -2896,20 +2784,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         }
       ],
       "discountPolicy": "highest_only",
@@ -2930,7 +2810,7 @@
       "destinations": [
         "서울아산병원"
       ],
-      "category": "병원",
+      "category": "공원",
       "region": "서울 송파구",
       "role": "public",
       "walkMinutes": 10,
@@ -3000,20 +2880,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         }
       ],
       "discountPolicy": "highest_only",
@@ -3039,7 +2911,7 @@
       "destinations": [
         "서울아산병원"
       ],
-      "category": "병원",
+      "category": "공영·환승",
       "region": "서울 송파구",
       "role": "public",
       "walkMinutes": 12,
@@ -3109,20 +2981,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         }
       ],
       "discountPolicy": "highest_only",
@@ -3206,19 +3070,11 @@
         },
         {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀 이상)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "모바일 다둥이카드 포함 50% 감면"
-        },
-        {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 모바일 다둥이카드 포함 50% 감면"
         },
         {
           "code": "ev_charge",
@@ -3263,7 +3119,7 @@
       "destinations": [
         "올림픽공원"
       ],
-      "category": "공원",
+      "category": "공연·전시",
       "region": "서울 송파구",
       "role": "public",
       "walkMinutes": 7,
@@ -3333,20 +3189,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         }
       ],
       "discountPolicy": "highest_only",
@@ -3372,7 +3220,7 @@
       "destinations": [
         "올림픽공원"
       ],
-      "category": "공원",
+      "category": "공영·환승",
       "region": "서울 송파구",
       "role": "public",
       "walkMinutes": 6,
@@ -3442,20 +3290,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         }
       ],
       "discountPolicy": "highest_only",
@@ -3482,7 +3322,7 @@
       "destinations": [
         "올림픽공원"
       ],
-      "category": "공원",
+      "category": "공영·환승",
       "region": "서울 송파구",
       "role": "public",
       "walkMinutes": 9,
@@ -3552,20 +3392,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         }
       ],
       "discountPolicy": "highest_only",
@@ -3730,7 +3562,7 @@
       "destinations": [
         "송도컨벤시아"
       ],
-      "category": "컨벤션",
+      "category": "쇼핑몰",
       "region": "인천 연수구",
       "role": "alt",
       "walkMinutes": 3,
@@ -4000,7 +3832,7 @@
       "destinations": [
         "킨텍스 (KINTEX)"
       ],
-      "category": "컨벤션",
+      "category": "쇼핑몰",
       "region": "경기 고양시",
       "role": "alt",
       "walkMinutes": 7,
@@ -4085,7 +3917,7 @@
       "destinations": [
         "킨텍스 (KINTEX)"
       ],
-      "category": "컨벤션",
+      "category": "공영·환승",
       "region": "경기 고양시",
       "role": "public",
       "walkMinutes": 18,
@@ -4278,7 +4110,7 @@
       "destinations": [
         "DDP (동대문디자인플라자)"
       ],
-      "category": "도심·명소",
+      "category": "공영·환승",
       "region": "서울 중구",
       "role": "public",
       "walkMinutes": 4,
@@ -4348,20 +4180,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         }
       ],
       "discountPolicy": "highest_only",
@@ -4382,7 +4206,7 @@
       "destinations": [
         "DDP (동대문디자인플라자)"
       ],
-      "category": "도심·명소",
+      "category": "쇼핑몰",
       "region": "서울 중구",
       "role": "alt",
       "walkMinutes": 4,
@@ -4521,20 +4345,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         },
         {
           "code": "ev_charge",
@@ -4569,7 +4385,7 @@
         "강남역": 11,
         "예술의전당": 14
       },
-      "category": "도심·명소",
+      "category": "공영·환승",
       "region": "서울 서초구",
       "role": "public",
       "walkMinutes": 11,
@@ -4639,20 +4455,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         }
       ],
       "discountPolicy": "highest_only",
@@ -4684,7 +4492,7 @@
       "destinations": [
         "강남역"
       ],
-      "category": "도심·명소",
+      "category": "공영·환승",
       "region": "서울 강남구",
       "role": "public",
       "walkMinutes": 8,
@@ -4754,20 +4562,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         }
       ],
       "discountPolicy": "highest_only",
@@ -4788,7 +4588,7 @@
       "destinations": [
         "강남역"
       ],
-      "category": "도심·명소",
+      "category": "공영·환승",
       "region": "서울 강남구",
       "role": "public",
       "walkMinutes": 15,
@@ -4858,20 +4658,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         }
       ],
       "discountPolicy": "highest_only",
@@ -4962,20 +4754,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         },
         {
           "code": "ev_charge",
@@ -5007,7 +4791,7 @@
       "destinations": [
         "세텍 (SETEC)"
       ],
-      "category": "컨벤션",
+      "category": "공영·환승",
       "region": "서울 강남구",
       "role": "public",
       "walkMinutes": 4,
@@ -5077,20 +4861,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         },
         {
           "code": "transit_transfer",
@@ -5119,7 +4895,7 @@
       "destinations": [
         "세텍 (SETEC)"
       ],
-      "category": "컨벤션",
+      "category": "공영·환승",
       "region": "서울 강남구",
       "role": "public",
       "walkMinutes": 17,
@@ -5189,20 +4965,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         }
       ],
       "discountPolicy": "highest_only",
@@ -5298,7 +5066,7 @@
       "destinations": [
         "인스파이어 아레나"
       ],
-      "category": "공연·전시",
+      "category": "공영·환승",
       "region": "인천 중구",
       "role": "alt",
       "walkMinutes": 15,
@@ -5432,20 +5200,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         }
       ],
       "discountPolicy": "highest_only",
@@ -5466,7 +5226,7 @@
       "destinations": [
         "서촌 (경복궁·통인시장)"
       ],
-      "category": "도심·명소",
+      "category": "공영·환승",
       "region": "서울 종로구",
       "role": "public",
       "walkMinutes": 2,
@@ -5536,20 +5296,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         }
       ],
       "discountPolicy": "highest_only",
@@ -5570,7 +5322,7 @@
       "destinations": [
         "서촌 (경복궁·통인시장)"
       ],
-      "category": "도심·명소",
+      "category": "공영·환승",
       "region": "서울 종로구",
       "role": "public",
       "walkMinutes": 5,
@@ -5640,20 +5392,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         }
       ],
       "discountPolicy": "highest_only",
@@ -5674,7 +5418,7 @@
       "destinations": [
         "용산역 (KTX)"
       ],
-      "category": "공항·역",
+      "category": "기차역",
       "region": "서울 용산구",
       "role": "main",
       "walkMinutes": 1,
@@ -5721,19 +5465,11 @@
         },
         {
           "code": "multichild_2",
-          "label": "다자녀",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "50% 감면"
-        },
-        {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀+)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 50% 감면"
         },
         {
           "code": "disabled",
@@ -5779,7 +5515,7 @@
       "destinations": [
         "용산역 (KTX)"
       ],
-      "category": "공항·역",
+      "category": "쇼핑몰",
       "region": "서울 용산구",
       "role": "alt",
       "walkMinutes": 2,
@@ -5852,7 +5588,7 @@
       "destinations": [
         "용산역 (KTX)"
       ],
-      "category": "공항·역",
+      "category": "공영·환승",
       "region": "서울 용산구",
       "role": "public",
       "walkMinutes": 6,
@@ -5922,20 +5658,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         },
         {
           "code": "parking_app",
@@ -6084,7 +5812,7 @@
       "destinations": [
         "장충체육관"
       ],
-      "category": "공연·전시",
+      "category": "공영·환승",
       "region": "서울 중구",
       "role": "public",
       "walkMinutes": 10,
@@ -6235,7 +5963,7 @@
       "destinations": [
         "장충체육관"
       ],
-      "category": "공연·전시",
+      "category": "공영·환승",
       "region": "서울 중구",
       "role": "public",
       "walkMinutes": 16,
@@ -6404,19 +6132,11 @@
         },
         {
           "code": "multichild_2",
-          "label": "다자녀",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "일반요금 50% 감면"
-        },
-        {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀+)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "일반요금 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 일반요금 50% 감면"
         },
         {
           "code": "disabled",
@@ -6456,7 +6176,7 @@
       "destinations": [
         "수서역 (SRT)"
       ],
-      "category": "공항·역",
+      "category": "공영·환승",
       "region": "서울 강남구",
       "role": "public",
       "walkMinutes": 4,
@@ -6526,20 +6246,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         },
         {
           "code": "ev_charge",
@@ -6585,7 +6297,7 @@
       "destinations": [
         "수서역 (SRT)"
       ],
-      "category": "공항·역",
+      "category": "기차역",
       "region": "서울 강남구",
       "role": "main",
       "walkMinutes": 1,
@@ -6632,19 +6344,11 @@
         },
         {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀 이상)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "50% 감면"
-        },
-        {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 50% 감면"
         },
         {
           "code": "disabled",
@@ -6690,7 +6394,7 @@
       "destinations": [
         "수서역 (SRT)"
       ],
-      "category": "공항·역",
+      "category": "기차역",
       "region": "서울 강남구",
       "role": "alt",
       "walkMinutes": 10,
@@ -6858,7 +6562,7 @@
       "destinations": [
         "연남동 · 홍대"
       ],
-      "category": "도심·명소",
+      "category": "공영·환승",
       "region": "서울 마포구",
       "role": "public",
       "walkMinutes": 3,
@@ -6968,7 +6672,7 @@
       "destinations": [
         "한남동 (블루스퀘어·리움)"
       ],
-      "category": "도심·명소",
+      "category": "공영·환승",
       "region": "서울 용산구",
       "role": "public",
       "walkMinutes": 8,
@@ -7038,20 +6742,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         }
       ],
       "discountPolicy": "highest_only",
@@ -7142,20 +6838,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         }
       ],
       "discountPolicy": "highest_only",
@@ -7176,7 +6864,7 @@
       "destinations": [
         "한남동 (블루스퀘어·리움)"
       ],
-      "category": "도심·명소",
+      "category": "공영·환승",
       "region": "서울 용산구",
       "role": "public",
       "walkMinutes": 2,
@@ -7246,20 +6934,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         }
       ],
       "discountPolicy": "highest_only",
@@ -7280,7 +6960,7 @@
       "destinations": [
         "한남동 (블루스퀘어·리움)"
       ],
-      "category": "도심·명소",
+      "category": "공연·전시",
       "region": "서울 용산구",
       "role": "alt",
       "walkMinutes": 0,
@@ -7408,20 +7088,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         }
       ],
       "discountPolicy": "highest_only",
@@ -7443,7 +7115,7 @@
       "destinations": [
         "익선동 · 인사동 · 종로3가"
       ],
-      "category": "도심·명소",
+      "category": "공영·환승",
       "region": "서울 종로구",
       "role": "public",
       "walkMinutes": 5,
@@ -7513,20 +7185,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         }
       ],
       "discountPolicy": "highest_only",
@@ -7691,20 +7355,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         },
         {
           "code": "ev_charge",
@@ -7828,20 +7484,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         }
       ],
       "discountPolicy": "highest_only",
@@ -7867,7 +7515,7 @@
       "destinations": [
         "광화문 (경복궁·청계천)"
       ],
-      "category": "도심·명소",
+      "category": "공연·전시",
       "region": "서울 종로구",
       "role": "public",
       "walkMinutes": 9,
@@ -7915,19 +7563,11 @@
         },
         {
           "code": "multichild_2",
-          "label": "다자녀",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "50% 감면"
-        },
-        {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀+)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 50% 감면"
         },
         {
           "code": "disabled",
@@ -8039,20 +7679,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         },
         {
           "code": "ev_charge",
@@ -8092,7 +7724,7 @@
       "destinations": [
         "성수동 · 서울숲"
       ],
-      "category": "도심·명소",
+      "category": "공영·환승",
       "region": "서울 성동구",
       "role": "public",
       "walkMinutes": 5,
@@ -8162,20 +7794,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         },
         {
           "code": "ev_charge",
@@ -8219,7 +7843,7 @@
       "destinations": [
         "성수동 · 서울숲"
       ],
-      "category": "도심·명소",
+      "category": "공영·환승",
       "region": "서울 성동구",
       "role": "public",
       "walkMinutes": 4,
@@ -8289,20 +7913,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         },
         {
           "code": "ev_charge",
@@ -8340,7 +7956,7 @@
       "destinations": [
         "성수동 · 서울숲"
       ],
-      "category": "도심·명소",
+      "category": "공영·환승",
       "region": "서울 성동구",
       "role": "public",
       "walkMinutes": 6,
@@ -8410,20 +8026,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         },
         {
           "code": "ev_charge",
@@ -8555,7 +8163,7 @@
       "destinations": [
         "여의도 (더현대 서울·IFC몰)"
       ],
-      "category": "쇼핑몰",
+      "category": "공영·환승",
       "region": "서울 영등포구",
       "role": "public",
       "walkMinutes": 5,
@@ -8625,20 +8233,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         }
       ],
       "discountPolicy": "highest_only",
@@ -8659,7 +8259,7 @@
       "destinations": [
         "여의도 (더현대 서울·IFC몰)"
       ],
-      "category": "쇼핑몰",
+      "category": "공원",
       "region": "서울 영등포구",
       "role": "public",
       "walkMinutes": 10,
@@ -8729,20 +8329,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         }
       ],
       "discountPolicy": "highest_only",
@@ -8768,7 +8360,7 @@
       "destinations": [
         "여의도 (더현대 서울·IFC몰)"
       ],
-      "category": "쇼핑몰",
+      "category": "공영·환승",
       "region": "서울 영등포구",
       "role": "public",
       "walkMinutes": 4,
@@ -8838,20 +8430,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         }
       ],
       "discountPolicy": "highest_only",
@@ -8950,7 +8534,7 @@
       "destinations": [
         "명동 (신세계 본점)"
       ],
-      "category": "쇼핑몰",
+      "category": "공영·환승",
       "region": "서울 중구",
       "role": "public",
       "walkMinutes": 8,
@@ -9020,20 +8604,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         }
       ],
       "discountPolicy": "highest_only",
@@ -9054,7 +8630,7 @@
       "destinations": [
         "명동 (신세계 본점)"
       ],
-      "category": "쇼핑몰",
+      "category": "공영·환승",
       "region": "서울 중구",
       "role": "public",
       "walkMinutes": 11,
@@ -9124,20 +8700,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         }
       ],
       "discountPolicy": "highest_only",
@@ -9158,7 +8726,7 @@
       "destinations": [
         "명동 (신세계 본점)"
       ],
-      "category": "쇼핑몰",
+      "category": "공영·환승",
       "region": "서울 중구",
       "role": "public",
       "walkMinutes": 14,
@@ -9228,20 +8796,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         }
       ],
       "discountPolicy": "highest_only",
@@ -9386,7 +8946,7 @@
       "destinations": [
         "잠실 · 롯데월드몰 · 석촌호수"
       ],
-      "category": "쇼핑몰",
+      "category": "공원",
       "region": "서울 송파구",
       "role": "public",
       "walkMinutes": 12,
@@ -9456,20 +9016,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         }
       ],
       "discountPolicy": "highest_only",
@@ -9490,7 +9042,7 @@
       "destinations": [
         "잠실 · 롯데월드몰 · 석촌호수"
       ],
-      "category": "쇼핑몰",
+      "category": "공영·환승",
       "region": "서울 송파구",
       "role": "public",
       "walkMinutes": 6,
@@ -9560,20 +9112,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         }
       ],
       "discountPolicy": "highest_only",
@@ -9600,7 +9144,7 @@
       "destinations": [
         "잠실 · 롯데월드몰 · 석촌호수"
       ],
-      "category": "쇼핑몰",
+      "category": "공영·환승",
       "region": "서울 송파구",
       "role": "public",
       "walkMinutes": 2,
@@ -9671,20 +9215,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         },
         {
           "code": "transit_transfer",
@@ -9718,7 +9254,7 @@
       "destinations": [
         "잠실 · 롯데월드몰 · 석촌호수"
       ],
-      "category": "쇼핑몰",
+      "category": "공영·환승",
       "region": "서울 송파구",
       "role": "public",
       "walkMinutes": 2,
@@ -9788,20 +9324,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         }
       ],
       "discountPolicy": "highest_only",
@@ -10070,7 +9598,7 @@
         "잠실 · 롯데월드몰 · 석촌호수": 18,
         "세텍 (SETEC)": 25
       },
-      "category": "도심·명소",
+      "category": "공영·환승",
       "region": "서울 강남구",
       "role": "public",
       "walkMinutes": 12,
@@ -10140,20 +9668,12 @@
           "note": "저공해 3종 감면 (지자체별 확인)"
         },
         {
-          "code": "multichild_3",
-          "label": "다자녀 (3자녀 이상)",
-          "type": "percent",
-          "value": 50,
-          "benefitTag": "multichild_3",
-          "note": "서울시 다둥이 행복카드 50% 감면"
-        },
-        {
           "code": "multichild_2",
-          "label": "다자녀 (2자녀)",
+          "label": "다자녀 가구 (2자녀·3자녀+ 동일 50%)",
           "type": "percent",
           "value": 50,
           "benefitTag": "multichild_2",
-          "note": "서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
+          "note": "2자녀·3자녀 이상 동일 50% 감면 · 서울시 다둥이 행복카드(막내 만 18세 이하) 50% 감면"
         }
       ],
       "discountPolicy": "highest_only",

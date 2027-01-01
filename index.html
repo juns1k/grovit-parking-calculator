@@ -10,6 +10,10 @@
   <link rel="apple-touch-icon" href="./icons/icon.svg" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preload" href="./data/parking-lots.json?v=__DEPLOY_VERSION__" as="fetch" type="application/json" crossorigin />
+  <link rel="modulepreload" href="./src/app.js?v=__DEPLOY_VERSION__" />
+  <link rel="modulepreload" href="./src/calculator.js" />
+  <link rel="modulepreload" href="./src/recommender.js" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="stylesheet" href="./src/styles.css?v=__DEPLOY_VERSION__" />
 </head>
@@ -110,7 +114,7 @@
             <button id="rec-dest-clear" class="icon-clear-btn hidden" type="button" aria-label="검색어 지우기">×</button>
           </div>
 
-          <div id="rec-quick-dests" class="chip-row" role="listbox" aria-label="주요 목적지 빠른 선택"></div>
+          <div id="rec-quick-dests" class="quick-dest-grid" role="listbox" aria-label="주요 목적지 빠른 선택"></div>
 
           <div id="rec-all-dests-drawer" class="drawer-panel hidden">
             <div id="rec-category-chips" class="chip-row" role="group" aria-label="카테고리 필터"></div>
@@ -286,7 +290,7 @@
             <h2 id="sec-time-title" class="section-title">주차 시간 · 요일</h2>
             <div id="day-type-toggle" class="segmented-sm" role="group">
               <button type="button" class="seg-btn is-active" data-day="weekday" aria-pressed="true">평일</button>
-              <button type="button" class="seg-btn" data-day="weekend" aria-pressed="false">주말·휴일</button>
+              <button type="button" class="seg-btn" data-day="weekend" aria-pressed="false">주말·공휴일</button>
             </div>
           </div>
           <p id="rate-diff-hint" class="micro-hint hidden"></p>

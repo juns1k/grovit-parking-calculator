@@ -23,7 +23,7 @@ from typing import Any
 
 logger = logging.getLogger(__name__)
 
-VALID_CATEGORIES = ("쇼핑몰", "도심·명소", "공항·역", "공항", "병원", "컨벤션", "공연·전시", "공원", "레저·테마파크", "기타")
+VALID_CATEGORIES = ("쇼핑몰", "도심·명소", "공항", "기차역", "공영·환승", "병원", "컨벤션", "공연·전시", "공원", "레저·테마파크", "기타")
 VALID_DISCOUNT_TYPES = ("percent", "freeMinutes", "fixed", "flatCap", "freeThenPercent")
 VALID_POLICIES = ("highest_only", "stackable")
 VALID_ROLES = ("main", "public", "alt")
@@ -200,7 +200,7 @@ def infer_category(title: str, body: str) -> str:
     rules = [
         ("병원", r"병원|의료원|클리닉|의원|메디컬|서울아산|삼성서울|세브란스|서울대병원"),
         ("공항", r"공항|여객터미널|김포공항|인천공항|김해공항|제주공항"),
-        ("공항·역", r"KTX|SRT|용산역|수서역|서울역|광명역|기차역"),
+        ("기차역", r"KTX|SRT|용산역|수서역|서울역|광명역|기차역"),
         ("레저·테마파크", r"에버랜드|롯데월드|서울대공원|스키장|지산|곤지암|비발디|워터파크|리조트|동물원|놀이공원"),
         ("쇼핑몰", r"스타필드|백화점|아울렛|쇼핑몰|롯데몰|더현대|타임스퀘어|코엑스|이케아|마트"),
         ("공연·전시", r"아레나|체육관|예술의전당|미술관|콘서트|공연장|블루스퀘어|박물관"),
