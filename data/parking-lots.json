@@ -6,8 +6,17 @@
     "rssUrl": "https://rss.blog.naver.com/spaec04.xml",
     "requestPostUrl": ""
   },
-  "updatedAt": "2027-01-01",
+  "updatedAt": "2027-01-02",
   "destinations": [
+    {
+      "id": "grovit-224540100995",
+      "name": "신촌 세브란스병원",
+      "category": "병원",
+      "region": "",
+      "aliases": [
+        "신촌 세브란스병원 주차장 요금 총정리 2027"
+      ]
+    },
     {
       "id": "incheon-airport",
       "name": "인천공항 (제1·2터미널)",
@@ -373,6 +382,74 @@
     }
   ],
   "lots": [
+    {
+      "id": "grovit-224540100995",
+      "name": "신촌 세브란스병원",
+      "destinations": [
+        "신촌 세브란스병원"
+      ],
+      "category": "병원",
+      "region": "",
+      "role": "main",
+      "walkMinutes": 0,
+      "distanceNote": "대표 주차장 (블로그 자동 추출)",
+      "address": "",
+      "caution": "",
+      "blogUrl": "https://blog.naver.com/spaec04/224540100995",
+      "lastUpdated": "2027-01-02",
+      "verified": false,
+      "isSample": false,
+      "autoSynced": true,
+      "freeMinutes": 30,
+      "rates": {
+        "weekday": {
+          "baseMinutes": 30,
+          "baseFee": 2000,
+          "unitMinutes": 10,
+          "unitFee": 650,
+          "dailyMax": 26000
+        },
+        "weekend": {
+          "baseMinutes": 30,
+          "baseFee": 2000,
+          "unitMinutes": 10,
+          "unitFee": 650,
+          "dailyMax": 26000
+        }
+      },
+      "discounts": [
+        {
+          "code": "compact",
+          "label": "경차",
+          "type": "percent",
+          "value": 50,
+          "note": "본문 자동 추출 (50% 감면 — 확인 필요)",
+          "benefitTag": "compact"
+        },
+        {
+          "code": "disabled",
+          "label": "장애인·국가유공자",
+          "type": "percent",
+          "value": 50,
+          "note": "본문 자동 추출 (50% 감면 — 확인 필요)",
+          "benefitTag": "disabled"
+        },
+        {
+          "code": "outpatient",
+          "label": "외래 진료·검사",
+          "type": "freeMinutes",
+          "value": 360,
+          "note": "본문 자동 추출 (360분 무료 — 확인 필요)",
+          "benefitTag": "medical_visit"
+        }
+      ],
+      "discountPolicy": "highest_only",
+      "tips": [
+        "신촌 세브란스병원(본원·연세암병원·치과대학병원 등)은 평소에도 차량 대기 줄이 길고, 문병객·보호자·외래 환자의 주차 요금과 무료 시간 기준이 서로 달라 미리 알고 가야 불필요한 요금을 막을 수 있습니다.",
+        "년 최신 공식 안내(sev.severance.healthcare) 기준으로 진료별 무료 시간, 일반·보호자 기간권 요금, 차량번호 등록법, 인근 대체 주차장까지 한 번에 정리했습니다.",
+        "진료·검사 이력이 없는 단순 방문객이나 무료 시간을 초과한 차량은 아래 일반 요금이 적용됩니다."
+      ]
+    },
     {
       "id": "incheon-long-term",
       "name": "인천공항 장기주차장 (T1·T2 공통)",
